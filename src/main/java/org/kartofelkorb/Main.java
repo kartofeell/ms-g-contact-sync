@@ -54,6 +54,9 @@ public class Main implements Callable<Integer> {
     @Option(names = {"--vcard"}, description = "Convert merged CSV to VCard format")
     boolean vcard;
 
+    @Option(names = {"--find-duplicates"}, description = "Find duplicates in the merged contacts CSV")
+    boolean findDuplicates;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
         System.exit(exitCode);
@@ -61,8 +64,8 @@ public class Main implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (!hotmail && !gmail && !both && !merge && !vcard) {
-            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --merge, or --vcard");
+        if (!hotmail && !gmail && !both && !merge && !vcard && !findDuplicates) {
+            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --merge, --vcard, or --find-duplicates");
             return 1;
         }
 
@@ -93,6 +96,10 @@ public class Main implements Callable<Integer> {
 
         if (vcard) {
             runVcardExport(config);
+        }
+
+        if (findDuplicates) {
+            runFindDuplicates(config);
         }
 
         return 0;
@@ -233,6 +240,34 @@ public class Main implements Callable<Integer> {
             System.out.println("VCard Export Done!");
         } catch (Exception e) {
             System.err.println("An error occurred during VCard export: " + e.getMessage());
+        }
+    }
+
+    private void runFindDuplicates(AppConfig config) {
+        System.out.println("Starting Find Duplicates...");
+        try {
+            Path mergedPath = Paths.get(config.mergedCsvPath());
+            if (!java.nio.file.Files.exists(mergedPath)) {
+                System.out.println("Merged contacts file not found: " + config.mergedCsvPath());
+                System.out.println("Please run --merge first.");
+                return;
+            }
+
+            System.out.println("Reading merged contacts...");
+            org.kartofelkorb.service.impl.CsvContactReader reader = new org.kartofelkorb.service.impl.CsvContactReader(mergedPath);
+            List<Contact> contacts = reader.readAll();
+
+            System.out.println("Finding duplicates...");
+            org.kartofelkorb.service.DuplicateFinder finder = new org.kartofelkorb.service.impl.DefaultDuplicateFinder();
+            List<org.kartofelkorb.model.DuplicateMatch> matches = finder.findDuplicates(contacts);
+
+            Path duplicatesPath = Paths.get(config.duplicatesCsvPath());
+            System.out.println("Exporting " + matches.size() + " duplicate matches to " + duplicatesPath.toAbsolutePath() + "...");
+            org.kartofelkorb.service.DuplicateMatchStorage storage = new org.kartofelkorb.service.impl.CsvDuplicateMatchStorage(duplicatesPath);
+            storage.store(matches);
+            System.out.println("Find Duplicates Done!");
+        } catch (Exception e) {
+            System.err.println("An error occurred during find duplicates: " + e.getMessage());
         }
     }
 }

@@ -7,5 +7,6 @@ public record AppConfig(
     String hotmailCsvPath,
     String gmailCsvPath,
     String mergedCsvPath,
-    String vcardPath
+    String vcardPath,
+    String duplicatesCsvPath
 ) {}

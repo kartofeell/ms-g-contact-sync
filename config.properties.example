@@ -35,3 +35,4 @@ storage.csv.path.hotmail=hotmail_contacts.csv
 storage.csv.path.gmail=gmail_contacts.csv
 storage.csv.path.merged=merged_contacts.csv
 storage.vcard.path=merged_contacts.vcf
+storage.csv.path.duplicates=duplicates.csv
