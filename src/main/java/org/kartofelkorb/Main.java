@@ -48,6 +48,9 @@ public class Main implements Callable<Integer> {
     @Option(names = {"--both"}, description = "Fetch both Hotmail and Gmail contacts")
     boolean both;
 
+    @Option(names = {"--merge"}, description = "Merge previously fetched contacts from both sources")
+    boolean merge;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
         System.exit(exitCode);
@@ -55,8 +58,8 @@ public class Main implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (!hotmail && !gmail && !both) {
-            System.out.println("Please specify what to fetch: --hotmail, --gmail, or --both");
+        if (!hotmail && !gmail && !both && !merge) {
+            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, or --merge");
             return 1;
         }
 
@@ -79,6 +82,10 @@ public class Main implements Callable<Integer> {
 
         if (fetchGmail) {
             runGmailSync(config);
+        }
+
+        if (merge) {
+            runMerge(config);
         }
 
         return 0;
@@ -156,6 +163,45 @@ public class Main implements Callable<Integer> {
             System.out.println("Gmail Sync Done!");
         } catch (Exception e) {
             System.err.println("An error occurred during Gmail sync: " + e.getMessage());
+        }
+    }
+
+    private void runMerge(AppConfig config) {
+        System.out.println("Starting Contact Merge...");
+        try {
+            List<Contact> allContacts = new java.util.ArrayList<>();
+            
+            Path hotmailPath = Paths.get(config.hotmailCsvPath());
+            if (java.nio.file.Files.exists(hotmailPath)) {
+                System.out.println("Reading Hotmail contacts...");
+                org.kartofelkorb.service.impl.CsvContactReader reader = new org.kartofelkorb.service.impl.CsvContactReader(hotmailPath);
+                List<Contact> hotmailContacts = reader.readAll();
+                for (Contact c : hotmailContacts) {
+                    allContacts.add(c.withSource("Hotmail"));
+                }
+            } else {
+                System.out.println("Hotmail contacts file not found: " + config.hotmailCsvPath());
+            }
+
+            Path gmailPath = Paths.get(config.gmailCsvPath());
+            if (java.nio.file.Files.exists(gmailPath)) {
+                System.out.println("Reading Gmail contacts...");
+                org.kartofelkorb.service.impl.CsvContactReader reader = new org.kartofelkorb.service.impl.CsvContactReader(gmailPath);
+                List<Contact> gmailContacts = reader.readAll();
+                for (Contact c : gmailContacts) {
+                    allContacts.add(c.withSource("Gmail"));
+                }
+            } else {
+                System.out.println("Gmail contacts file not found: " + config.gmailCsvPath());
+            }
+
+            Path mergedPath = Paths.get(config.mergedCsvPath());
+            System.out.println("Storing " + allContacts.size() + " merged contacts to " + mergedPath.toAbsolutePath() + "...");
+            CsvContactStorage storage = new CsvContactStorage(mergedPath);
+            storage.store(allContacts);
+            System.out.println("Merge Done!");
+        } catch (Exception e) {
+            System.err.println("An error occurred during merge: " + e.getMessage());
         }
     }
 }

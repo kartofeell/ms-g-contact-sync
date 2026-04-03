@@ -33,3 +33,4 @@ google.client.secret=YOUR_GOOGLE_CLIENT_SECRET_HERE
 # The paths where the contacts will be stored in CSV format
 storage.csv.path.hotmail=hotmail_contacts.csv
 storage.csv.path.gmail=gmail_contacts.csv
+storage.csv.path.merged=merged_contacts.csv

@@ -5,5 +5,6 @@ public record AppConfig(
     String googleClientId,
     String googleClientSecret,
     String hotmailCsvPath,
-    String gmailCsvPath
+    String gmailCsvPath,
+    String mergedCsvPath
 ) {}

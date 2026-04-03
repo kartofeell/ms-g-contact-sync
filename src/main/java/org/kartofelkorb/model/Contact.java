@@ -51,5 +51,22 @@ public record Contact(
     // Metadata
     List<String> categories,
     OffsetDateTime createdDateTime,
-    OffsetDateTime lastModifiedDateTime
-) {}
+    OffsetDateTime lastModifiedDateTime,
+    
+    // Source
+    String source
+) {
+    public Contact withSource(String newSource) {
+        return new Contact(
+            id, displayName, givenName, surname, middleName, nickName, title, generation, initials, fileAs,
+            yomiGivenName, yomiSurname, yomiCompanyName,
+            jobTitle, companyName, department, officeLocation, manager, assistantName, profession, businessHomePage,
+            emailAddresses, businessPhones, homePhones, mobilePhone, imAddresses,
+            businessAddress, homeAddress, otherAddress,
+            birthday, spouseName, children, personalNotes,
+            categories, createdDateTime, lastModifiedDateTime,
+            newSource
+        );
+    }
+}
+

@@ -39,13 +39,13 @@ class CsvContactStorageTest {
                         new PhysicalAddress("Home 1", "Home City", null, null, null),
                         new PhysicalAddress("Other 1", null, null, null, null),
                         birthday, "Spouse", List.of("Child"), "Notes",
-                        List.of("Cat"), now, now),
+                        List.of("Cat"), now, now, "TestSource"),
                 new Contact("2", "Jane Smith", "Jane", "Smith", null, null, null, null, null, null,
                         null, null, null,
                         null, null, null, null, null, null, null, null,
                         List.of("jane@example.com"), List.of(), List.of(), null, List.of(),
                         null, null, null, null, null, List.of(), null,
-                        List.of(), null, null)
+                        List.of(), null, null, null)
         );
 
         storage.store(contacts);
@@ -64,9 +64,14 @@ class CsvContactStorageTest {
             assertEquals("John Doe", record1.get("DisplayName"));
             assertEquals("YomiG", record1.get("YomiGivenName"));
             assertEquals("Engineer", record1.get("JobTitle"));
-            assertEquals("Street 1, City 1, State 1, Country 1, 12345", record1.get("BusinessAddress"));
-            assertEquals("Home 1, Home City", record1.get("HomeAddress"));
-            assertEquals("Other 1", record1.get("OtherAddress"));
+            assertEquals("Street 1", record1.get("BusinessStreet"));
+            assertEquals("City 1", record1.get("BusinessCity"));
+            assertEquals("State 1", record1.get("BusinessState"));
+            assertEquals("Country 1", record1.get("BusinessCountry"));
+            assertEquals("12345", record1.get("BusinessPostalCode"));
+            assertEquals("Home 1", record1.get("HomeStreet"));
+            assertEquals("Home City", record1.get("HomeCity"));
+            assertEquals("Other 1", record1.get("OtherStreet"));
 
             CSVRecord record2 = records.get(1);
             assertEquals("2", record2.get("ID"));

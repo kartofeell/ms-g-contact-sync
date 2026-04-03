@@ -130,7 +130,8 @@ public class GmailContactFetcher implements ContactFetcher {
                 bio != null ? bio.getValue() : null,
                 categories,
                 null, // createdDateTime
-                updatedTime
+                updatedTime,
+                "Gmail" // source
         );
     }
 

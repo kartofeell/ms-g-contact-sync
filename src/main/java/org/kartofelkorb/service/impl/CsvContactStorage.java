@@ -33,9 +33,11 @@ public class CsvContactStorage implements ContactStorage {
                              "YomiGivenName", "YomiSurname", "YomiCompanyName",
                              "JobTitle", "CompanyName", "Department", "OfficeLocation", "Manager", "AssistantName", "Profession", "BusinessHomePage",
                              "EmailAddresses", "BusinessPhones", "HomePhones", "MobilePhone", "IMAddresses",
-                             "BusinessAddress", "HomeAddress", "OtherAddress",
+                             "BusinessStreet", "BusinessCity", "BusinessState", "BusinessCountry", "BusinessPostalCode",
+                             "HomeStreet", "HomeCity", "HomeState", "HomeCountry", "HomePostalCode",
+                             "OtherStreet", "OtherCity", "OtherState", "OtherCountry", "OtherPostalCode",
                              "Birthday", "SpouseName", "Children", "PersonalNotes",
-                             "Categories", "CreatedDateTime", "LastModifiedDateTime"
+                             "Categories", "CreatedDateTime", "LastModifiedDateTime", "Source"
                      )
                      .build())) {
 
@@ -67,32 +69,38 @@ public class CsvContactStorage implements ContactStorage {
                         String.join(";", contact.homePhones()),
                         contact.mobilePhone(),
                         String.join(";", contact.imAddresses()),
-                        formatAddress(contact.businessAddress()),
-                        formatAddress(contact.homeAddress()),
-                        formatAddress(contact.otherAddress()),
+                        getStreet(contact.businessAddress()),
+                        getCity(contact.businessAddress()),
+                        getState(contact.businessAddress()),
+                        getCountry(contact.businessAddress()),
+                        getPostalCode(contact.businessAddress()),
+                        getStreet(contact.homeAddress()),
+                        getCity(contact.homeAddress()),
+                        getState(contact.homeAddress()),
+                        getCountry(contact.homeAddress()),
+                        getPostalCode(contact.homeAddress()),
+                        getStreet(contact.otherAddress()),
+                        getCity(contact.otherAddress()),
+                        getState(contact.otherAddress()),
+                        getCountry(contact.otherAddress()),
+                        getPostalCode(contact.otherAddress()),
                         contact.birthday(),
                         contact.spouseName(),
                         String.join(";", contact.children()),
                         contact.personalNotes(),
                         String.join(";", contact.categories()),
                         contact.createdDateTime(),
-                        contact.lastModifiedDateTime()
+                        contact.lastModifiedDateTime(),
+                        contact.source()
                 );
             }
             csvPrinter.flush();
         }
     }
 
-    private String formatAddress(PhysicalAddress address) {
-        if (address == null) return null;
-        StringBuilder sb = new StringBuilder();
-        if (address.street() != null) sb.append(address.street()).append(", ");
-        if (address.city() != null) sb.append(address.city()).append(", ");
-        if (address.state() != null) sb.append(address.state()).append(", ");
-        if (address.countryOrRegion() != null) sb.append(address.countryOrRegion()).append(", ");
-        if (address.postalCode() != null) sb.append(address.postalCode());
-        String result = sb.toString().trim();
-        if (result.endsWith(",")) result = result.substring(0, result.length() - 1);
-        return result.isEmpty() ? null : result;
-    }
+    private String getStreet(PhysicalAddress address) { return address != null ? address.street() : null; }
+    private String getCity(PhysicalAddress address) { return address != null ? address.city() : null; }
+    private String getState(PhysicalAddress address) { return address != null ? address.state() : null; }
+    private String getCountry(PhysicalAddress address) { return address != null ? address.countryOrRegion() : null; }
+    private String getPostalCode(PhysicalAddress address) { return address != null ? address.postalCode() : null; }
 }

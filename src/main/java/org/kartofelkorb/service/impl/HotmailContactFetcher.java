@@ -103,7 +103,8 @@ public class HotmailContactFetcher implements ContactFetcher {
                 mc.getPersonalNotes(),
                 mc.getCategories() != null ? mc.getCategories() : Collections.emptyList(),
                 mc.getCreatedDateTime(),
-                mc.getLastModifiedDateTime()
+                mc.getLastModifiedDateTime(),
+                "Hotmail" // source
         );
     }
 
