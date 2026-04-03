@@ -141,6 +141,6 @@ class HotmailContactFetcherTest {
         assertEquals(List.of("john@example.com"), contact.emailAddresses());
         assertEquals("Main St 1", contact.businessAddress().street());
         assertEquals("New York", contact.businessAddress().city());
-        assertEquals(birthday, contact.birthday());
+        assertEquals(birthday.toLocalDate(), contact.birthday());
     }
 }

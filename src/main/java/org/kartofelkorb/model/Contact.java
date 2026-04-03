@@ -1,5 +1,6 @@
 package org.kartofelkorb.model;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -42,7 +43,7 @@ public record Contact(
     PhysicalAddress otherAddress,
 
     // Personal details
-    OffsetDateTime birthday,
+    LocalDate birthday,
     String spouseName,
     List<String> children,
     String personalNotes,

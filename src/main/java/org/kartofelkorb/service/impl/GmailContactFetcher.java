@@ -74,7 +74,7 @@ public class GmailContactFetcher implements ContactFetcher {
         String spouse = extractRelation(person.getRelations(), "spouse");
         List<String> children = extractRelations(person.getRelations(), "child");
 
-        OffsetDateTime bdayTime = parseBirthday(birthday);
+        LocalDate bday = parseBirthday(birthday);
         OffsetDateTime updatedTime = null;
         if (person.getMetadata() != null && person.getMetadata().getSources() != null && !person.getMetadata().getSources().isEmpty()) {
             String timeStr = person.getMetadata().getSources().get(0).getUpdateTime();
@@ -124,7 +124,7 @@ public class GmailContactFetcher implements ContactFetcher {
                 businessAddress,
                 homeAddress,
                 otherAddress,
-                bdayTime,
+                bday,
                 spouse,
                 children,
                 bio != null ? bio.getValue() : null,
@@ -226,12 +226,12 @@ public class GmailContactFetcher implements ContactFetcher {
         return result;
     }
 
-    private OffsetDateTime parseBirthday(Birthday birthday) {
+    private LocalDate parseBirthday(Birthday birthday) {
         if (birthday == null || birthday.getDate() == null) return null;
         Date date = birthday.getDate();
         int year = date.getYear() != null ? date.getYear() : 1970;
         int month = date.getMonth() != null ? date.getMonth() : 1;
         int day = date.getDay() != null ? date.getDay() : 1;
-        return LocalDate.of(year, month, day).atStartOfDay().atOffset(ZoneOffset.UTC);
+        return LocalDate.of(year, month, day);
     }
 }

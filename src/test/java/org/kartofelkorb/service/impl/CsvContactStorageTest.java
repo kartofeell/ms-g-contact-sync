@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -28,6 +29,7 @@ class CsvContactStorageTest {
         CsvContactStorage storage = new CsvContactStorage(filePath);
 
         OffsetDateTime now = OffsetDateTime.now();
+        LocalDate birthday = LocalDate.now();
         List<Contact> contacts = List.of(
                 new Contact("1", "John Doe", "John", "Doe", "Middle", "Johnny", "Mr.", "Jr.", "JD", "Doe, John",
                         "YomiG", "YomiS", "YomiC",
@@ -36,7 +38,7 @@ class CsvContactStorageTest {
                         new PhysicalAddress("Street 1", "City 1", "State 1", "Country 1", "12345"),
                         new PhysicalAddress("Home 1", "Home City", null, null, null),
                         new PhysicalAddress("Other 1", null, null, null, null),
-                        now, "Spouse", List.of("Child"), "Notes",
+                        birthday, "Spouse", List.of("Child"), "Notes",
                         List.of("Cat"), now, now),
                 new Contact("2", "Jane Smith", "Jane", "Smith", null, null, null, null, null, null,
                         null, null, null,

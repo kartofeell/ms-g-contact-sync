@@ -97,7 +97,7 @@ public class HotmailContactFetcher implements ContactFetcher {
                 mapAddress(mc.getBusinessAddress()),
                 mapAddress(mc.getHomeAddress()),
                 mapAddress(mc.getOtherAddress()),
-                mc.getBirthday(),
+                mc.getBirthday() != null ? mc.getBirthday().toLocalDate() : null,
                 mc.getSpouseName(),
                 mc.getChildren() != null ? mc.getChildren() : Collections.emptyList(),
                 mc.getPersonalNotes(),
