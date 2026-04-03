@@ -21,7 +21,10 @@ public class CsvContactStorage implements ContactStorage {
 
     @Override
     public void store(List<Contact> contacts) throws IOException {
-        Files.createDirectories(filePath.getParent());
+        Path parent = filePath.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
         try (BufferedWriter writer = Files.newBufferedWriter(filePath);
              CSVPrinter csvPrinter = new CSVPrinter(writer, CSVFormat.DEFAULT
                      .builder()

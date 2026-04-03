@@ -24,6 +24,8 @@ dependencies {
     implementation 'com.microsoft.graph:microsoft-graph:6.30.0'
     implementation 'com.azure:azure-identity:1.15.2'
     implementation 'org.apache.commons:commons-csv:1.13.0'
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+    implementation 'org.slf4j:slf4j-simple:2.0.17'
 
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'

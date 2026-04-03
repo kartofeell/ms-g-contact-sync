@@ -41,7 +41,8 @@ public class Main {
                 .tenantId("consumers")
                 .build();
 
-        GraphServiceClient graphClient = new GraphServiceClient(credential, "https://graph.microsoft.com/.default");
+        String[] scopes = new String[] {"Contacts.Read"};
+        GraphServiceClient graphClient = new GraphServiceClient(credential, scopes);
 
         // Initialize services
         HotmailContactFetcher fetcher = new HotmailContactFetcher(graphClient);
