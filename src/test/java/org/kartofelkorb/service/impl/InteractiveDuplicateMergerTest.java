@@ -133,4 +133,35 @@ class InteractiveDuplicateMergerTest {
 
         assertTrue(resolutions.isEmpty());
     }
+
+    @Test
+    void testMergePromptIncludesContext() {
+        Contact c1 = createContact("1", "John", "john@test.com");
+        // Add a phone to c1 to see it in context
+        c1 = new Contact(c1.id(), c1.displayName(), c1.givenName(), c1.surname(), c1.middleName(), c1.nickName(), c1.title(), c1.generation(), c1.initials(), c1.fileAs(), c1.yomiGivenName(), c1.yomiSurname(), c1.yomiCompanyName(), c1.jobTitle(), c1.companyName(), c1.department(), c1.officeLocation(), c1.manager(), c1.assistantName(), c1.profession(), c1.businessHomePage(), c1.emailAddresses(), Arrays.asList("123-456"), c1.homePhones(), c1.mobilePhone(), c1.imAddresses(), c1.businessAddress(), c1.homeAddress(), c1.otherAddress(), c1.birthday(), c1.spouseName(), c1.children(), c1.personalNotes(), c1.categories(), c1.createdDateTime(), c1.lastModifiedDateTime(), c1.source());
+        
+        Contact c2 = createContact("2", "John Doe", "john.doe@test.com");
+
+        List<DuplicateMatch> matches = Arrays.asList(
+                new DuplicateMatch(1, c1, Collections.emptySet()),
+                new DuplicateMatch(1, c2, Collections.emptySet())
+        );
+
+        // Conflict in DisplayName, EmailAddresses, and BusinessPhones, choose 1 for each
+        ByteArrayInputStream in = new ByteArrayInputStream("1\n1\n1\n".getBytes(StandardCharsets.UTF_8));
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        InteractiveDuplicateMerger merger = new InteractiveDuplicateMerger(in, new PrintStream(out));
+
+        merger.mergeDuplicates(matches);
+
+        String output = out.toString();
+        assertTrue(output.contains("Value: \"John\""));
+        assertTrue(output.contains("Value: \"John Doe\""));
+        assertTrue(output.contains("Context from contact(s) with this value:"));
+        assertTrue(output.contains("Name: John"));
+        assertTrue(output.contains("Emails: john@test.com"));
+        assertTrue(output.contains("Phones: 123-456"));
+        assertTrue(output.contains("Name: John Doe"));
+        assertTrue(output.contains("Emails: john.doe@test.com"));
+    }
 }

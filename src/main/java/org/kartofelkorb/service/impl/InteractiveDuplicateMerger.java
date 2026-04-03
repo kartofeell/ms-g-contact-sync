@@ -166,7 +166,7 @@ public class InteractiveDuplicateMerger {
             return nonNullValues.get(0);
         }
 
-        return promptUser(fieldName, nonNullValues);
+        return promptUser(fieldName, nonNullValues, contacts, extractor);
     }
 
     private List<String> resolveListField(String fieldName, List<Contact> contacts, Function<Contact, List<String>> extractor) throws CancellationException {
@@ -184,7 +184,7 @@ public class InteractiveDuplicateMerger {
             return nonNullValues.get(0);
         }
 
-        return promptUser(fieldName, nonNullValues);
+        return promptUser(fieldName, nonNullValues, contacts, extractor);
     }
 
     private PhysicalAddress resolveAddress(String fieldName, List<Contact> contacts, Function<Contact, PhysicalAddress> extractor) throws CancellationException {
@@ -201,13 +201,35 @@ public class InteractiveDuplicateMerger {
             return nonNullValues.get(0);
         }
 
-        return promptUser(fieldName, nonNullValues);
+        return promptUser(fieldName, nonNullValues, contacts, extractor);
     }
 
-    private <T> T promptUser(String fieldName, List<T> options) throws CancellationException {
+    private <T> T promptUser(String fieldName, List<T> options, List<Contact> contacts, Function<Contact, T> extractor) throws CancellationException {
         out.println("Conflict in field: " + fieldName);
         for (int i = 0; i < options.size(); i++) {
-            out.println("[" + (i + 1) + "] " + options.get(i));
+            T optionValue = options.get(i);
+            out.println("[" + (i + 1) + "] Value: \"" + optionValue + "\"");
+            
+            // Find contacts that have this specific value for this field
+            List<Contact> contactsWithThisValue = contacts.stream()
+                    .filter(c -> Objects.equals(extractor.apply(c), optionValue))
+                    .toList();
+            
+            out.println("    Context from contact(s) with this value:");
+            for (Contact c : contactsWithThisValue) {
+                out.print("      - Name: " + (c.displayName() != null ? c.displayName() : (c.givenName() + " " + c.surname()).trim()));
+                if (!c.emailAddresses().isEmpty()) {
+                    out.print(", Emails: " + String.join(", ", c.emailAddresses()));
+                }
+                List<String> allPhones = new ArrayList<>();
+                if (c.businessPhones() != null) allPhones.addAll(c.businessPhones());
+                if (c.homePhones() != null) allPhones.addAll(c.homePhones());
+                if (c.mobilePhone() != null) allPhones.add(c.mobilePhone());
+                if (!allPhones.isEmpty()) {
+                    out.print(", Phones: " + String.join(", ", allPhones));
+                }
+                out.println(" (ID: " + c.id() + ")");
+            }
         }
         out.println("[0] Cancel merge for this group");
 
