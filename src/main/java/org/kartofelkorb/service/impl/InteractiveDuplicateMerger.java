@@ -228,7 +228,7 @@ public class InteractiveDuplicateMerger {
                 if (!allPhones.isEmpty()) {
                     out.print(", Phones: " + String.join(", ", allPhones));
                 }
-                out.println(" (ID: " + c.id() + ")");
+                out.println();
             }
         }
         out.println("[0] Cancel merge for this group");
