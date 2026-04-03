@@ -48,3 +48,6 @@ gmail_contacts.csv
 
 ### Mac OS ###
 .DS_Store
+
+### StoredCredential from Google API
+tokens/**
