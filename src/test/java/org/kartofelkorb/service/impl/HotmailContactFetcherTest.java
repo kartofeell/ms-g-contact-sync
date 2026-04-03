@@ -1,17 +1,17 @@
 package org.kartofelkorb.service.impl;
 
-import com.microsoft.kiota.RequestAdapter;
-import com.microsoft.kiota.RequestInformation;
-import com.microsoft.kiota.serialization.Parsable;
-import com.microsoft.kiota.serialization.ParsableFactory;
 import com.microsoft.graph.models.ContactCollectionResponse;
 import com.microsoft.graph.models.EmailAddress;
 import com.microsoft.graph.models.PhysicalAddress;
 import com.microsoft.graph.serviceclient.GraphServiceClient;
+import com.microsoft.graph.users.item.contacts.ContactsRequestBuilder;
+import com.microsoft.kiota.RequestAdapter;
+import com.microsoft.kiota.RequestInformation;
+import com.microsoft.kiota.serialization.ParsableFactory;
 import org.junit.jupiter.api.AfterEach;
-import org.kartofelkorb.model.Contact;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.kartofelkorb.model.Contact;
 import org.mockito.Answers;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -78,7 +78,8 @@ class HotmailContactFetcherTest {
         response2.setAdditionalData(ad2);
 
         // Initial request configuration capture to verify top=50
-        ArgumentCaptor<Consumer> configCaptor = ArgumentCaptor.forClass(Consumer.class);
+        ArgumentCaptor<Consumer<ContactsRequestBuilder.GetRequestConfiguration>> configCaptor = 
+                ArgumentCaptor.forClass(Consumer.class);
         when(graphClient.me().contacts().get(configCaptor.capture())).thenReturn(response1);
 
         // Mock RequestAdapter for subsequent pages
@@ -92,6 +93,13 @@ class HotmailContactFetcherTest {
         assertEquals(2, contacts.size());
         assertEquals("1", contacts.get(0).id());
         assertEquals("2", contacts.get(1).id());
+
+        // Verify top=50 in request configuration
+        ContactsRequestBuilder.GetRequestConfiguration config = mock(ContactsRequestBuilder.GetRequestConfiguration.class);
+        ContactsRequestBuilder.GetQueryParameters queryParams = mock(ContactsRequestBuilder.GetQueryParameters.class);
+        config.queryParameters = queryParams;
+        configCaptor.getValue().accept(config);
+        assertEquals(50, queryParams.top);
 
         // Verify RequestAdapter was used to fetch the second page
         verify(requestAdapter).send(any(RequestInformation.class), any(), any(ParsableFactory.class));
