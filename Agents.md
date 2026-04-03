@@ -28,6 +28,9 @@ This document provides context and guidelines for AI agents (like Gemini CLI, Gi
 - Never hardcode credentials, tokens, or PII (Personally Identifiable Information).
 - Use environment variables or secure configuration management for secrets.
 
+### 5. Commit messages
+- Do not use conventional commits, use plain language, i.e. do not prefix commit titles with `feat`.
+
 ## Common Tasks for Agents
 - Implementing fetchers for specific APIs.
 - Refining deduplication algorithms.
