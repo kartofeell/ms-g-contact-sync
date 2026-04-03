@@ -10,6 +10,10 @@ application {
     mainClass = 'org.kartofelkorb.Main'
 }
 
+run {
+    standardInput = System.in
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
