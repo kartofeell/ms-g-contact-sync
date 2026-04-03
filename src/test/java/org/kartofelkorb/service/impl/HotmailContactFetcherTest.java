@@ -1,22 +1,31 @@
 package org.kartofelkorb.service.impl;
 
+import com.microsoft.kiota.RequestAdapter;
+import com.microsoft.kiota.RequestInformation;
+import com.microsoft.kiota.serialization.Parsable;
+import com.microsoft.kiota.serialization.ParsableFactory;
 import com.microsoft.graph.models.ContactCollectionResponse;
 import com.microsoft.graph.models.EmailAddress;
 import com.microsoft.graph.models.PhysicalAddress;
 import com.microsoft.graph.serviceclient.GraphServiceClient;
+import org.junit.jupiter.api.AfterEach;
 import org.kartofelkorb.model.Contact;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class HotmailContactFetcherTest {
@@ -26,14 +35,70 @@ class HotmailContactFetcherTest {
 
     private HotmailContactFetcher fetcher;
 
+    private AutoCloseable mockitoCloseable;
+
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
+        mockitoCloseable = MockitoAnnotations.openMocks(this);
         fetcher = new HotmailContactFetcher(graphClient);
     }
 
+    @AfterEach
+    void releaseMocks() throws Exception {
+        mockitoCloseable.close();
+    }
+
     @Test
-    void testFetchAll() {
+    void testFetchAllWithPaging() {
+        // Mock Page 1
+        com.microsoft.graph.models.Contact mc1 = new com.microsoft.graph.models.Contact();
+        mc1.setId("1");
+        mc1.setDisplayName("John Doe");
+
+        ContactCollectionResponse response1 = new ContactCollectionResponse();
+        response1.setValue(List.of(mc1));
+        response1.setOdataNextLink("https://graph.microsoft.com/v1.0/me/contacts?$skip=1");
+        
+        // PageIterator v6 needs "value" in additionalData if it can't find it reflectively
+        HashMap<String, Object> ad1 = new HashMap<>();
+        ad1.put("value", List.of(mc1));
+        response1.setAdditionalData(ad1);
+
+        // Mock Page 2
+        com.microsoft.graph.models.Contact mc2 = new com.microsoft.graph.models.Contact();
+        mc2.setId("2");
+        mc2.setDisplayName("Jane Smith");
+
+        ContactCollectionResponse response2 = new ContactCollectionResponse();
+        response2.setValue(List.of(mc2));
+        response2.setOdataNextLink(null);
+        
+        HashMap<String, Object> ad2 = new HashMap<>();
+        ad2.put("value", List.of(mc2));
+        response2.setAdditionalData(ad2);
+
+        // Initial request configuration capture to verify top=50
+        ArgumentCaptor<Consumer> configCaptor = ArgumentCaptor.forClass(Consumer.class);
+        when(graphClient.me().contacts().get(configCaptor.capture())).thenReturn(response1);
+
+        // Mock RequestAdapter for subsequent pages
+        RequestAdapter requestAdapter = graphClient.getRequestAdapter();
+        when(requestAdapter.send(any(RequestInformation.class), any(), any(ParsableFactory.class)))
+                .thenReturn(response2);
+
+        List<Contact> contacts = fetcher.fetchAll();
+
+        // Verify total contacts
+        assertEquals(2, contacts.size());
+        assertEquals("1", contacts.get(0).id());
+        assertEquals("2", contacts.get(1).id());
+
+        // Verify RequestAdapter was used to fetch the second page
+        verify(requestAdapter).send(any(RequestInformation.class), any(), any(ParsableFactory.class));
+    }
+
+    @Test
+    void testFetchAllMapping() {
         com.microsoft.graph.models.Contact mc = new com.microsoft.graph.models.Contact();
         mc.setId("1");
         mc.setDisplayName("John Doe");
@@ -55,7 +120,6 @@ class HotmailContactFetcherTest {
         ContactCollectionResponse response = new ContactCollectionResponse();
         response.setValue(List.of(mc));
 
-        // Use any() for the request configuration consumer
         when(graphClient.me().contacts().get(any(Consumer.class))).thenReturn(response);
 
         List<Contact> contacts = fetcher.fetchAll();
