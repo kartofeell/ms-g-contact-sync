@@ -2,9 +2,7 @@ package org.kartofelkorb.service.impl;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
-import org.kartofelkorb.model.Contact;
 import org.kartofelkorb.model.ContactResolution;
-import org.kartofelkorb.model.PhysicalAddress;
 import org.kartofelkorb.service.ResolutionStorage;
 
 import java.io.BufferedWriter;
@@ -14,7 +12,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CsvResolutionStorage implements ResolutionStorage {
+public class CsvResolutionStorage extends AbstractCsvStorage implements ResolutionStorage {
     private final Path filePath;
 
     public CsvResolutionStorage(Path filePath) {
@@ -27,89 +25,23 @@ public class CsvResolutionStorage implements ResolutionStorage {
         if (parent != null) {
             Files.createDirectories(parent);
         }
+
+        List<String> headers = new ArrayList<>();
+        headers.add("Operation");
+        headers.addAll(List.of(getContactHeaders()));
+
         try (BufferedWriter writer = Files.newBufferedWriter(filePath);
              CSVPrinter printer = new CSVPrinter(writer, CSVFormat.DEFAULT.builder()
-                     .setHeader(
-                             "Operation",
-                             "ID", "DisplayName", "GivenName", "Surname", "MiddleName", "NickName", "Title", "Generation", "Initials", "FileAs",
-                             "YomiGivenName", "YomiSurname", "YomiCompanyName",
-                             "JobTitle", "CompanyName", "Department", "OfficeLocation", "Manager", "AssistantName", "Profession", "BusinessHomePage",
-                             "EmailAddresses", "BusinessPhones", "HomePhones", "MobilePhone", "IMAddresses",
-                             "BusinessStreet", "BusinessCity", "BusinessState", "BusinessCountry", "BusinessPostalCode",
-                             "HomeStreet", "HomeCity", "HomeState", "HomeCountry", "HomePostalCode",
-                             "OtherStreet", "OtherCity", "OtherState", "OtherCountry", "OtherPostalCode",
-                             "Birthday", "SpouseName", "Children", "PersonalNotes",
-                             "Categories", "CreatedDateTime", "LastModifiedDateTime", "Source"
-                     )
+                     .setHeader(headers.toArray(new String[0]))
                      .build())) {
 
             for (ContactResolution resolution : resolutions) {
-                Contact contact = resolution.contact();
-                
                 List<Object> record = new ArrayList<>();
                 record.add(resolution.operation().name());
-                record.add(contact.id());
-                record.add(contact.displayName());
-                record.add(contact.givenName());
-                record.add(contact.surname());
-                record.add(contact.middleName());
-                record.add(contact.nickName());
-                record.add(contact.title());
-                record.add(contact.generation());
-                record.add(contact.initials());
-                record.add(contact.fileAs());
-                record.add(contact.yomiGivenName());
-                record.add(contact.yomiSurname());
-                record.add(contact.yomiCompanyName());
-                record.add(contact.jobTitle());
-                record.add(contact.companyName());
-                record.add(contact.department());
-                record.add(contact.officeLocation());
-                record.add(contact.manager());
-                record.add(contact.assistantName());
-                record.add(contact.profession());
-                record.add(contact.businessHomePage());
-                record.add(safeJoin(contact.emailAddresses()));
-                record.add(safeJoin(contact.businessPhones()));
-                record.add(safeJoin(contact.homePhones()));
-                record.add(contact.mobilePhone());
-                record.add(safeJoin(contact.imAddresses()));
-                record.add(getStreet(contact.businessAddress()));
-                record.add(getCity(contact.businessAddress()));
-                record.add(getState(contact.businessAddress()));
-                record.add(getCountry(contact.businessAddress()));
-                record.add(getPostalCode(contact.businessAddress()));
-                record.add(getStreet(contact.homeAddress()));
-                record.add(getCity(contact.homeAddress()));
-                record.add(getState(contact.homeAddress()));
-                record.add(getCountry(contact.homeAddress()));
-                record.add(getPostalCode(contact.homeAddress()));
-                record.add(getStreet(contact.otherAddress()));
-                record.add(getCity(contact.otherAddress()));
-                record.add(getState(contact.otherAddress()));
-                record.add(getCountry(contact.otherAddress()));
-                record.add(getPostalCode(contact.otherAddress()));
-                record.add(contact.birthday());
-                record.add(contact.spouseName());
-                record.add(safeJoin(contact.children()));
-                record.add(contact.personalNotes());
-                record.add(safeJoin(contact.categories()));
-                record.add(contact.createdDateTime());
-                record.add(contact.lastModifiedDateTime());
-                record.add(contact.source());
+                record.addAll(getContactFields(resolution.contact()));
 
                 printer.printRecord(record);
             }
         }
     }
-
-    private String safeJoin(List<String> list) {
-        return list == null ? "" : String.join(";", list);
-    }
-
-    private String getStreet(PhysicalAddress address) { return address != null ? address.street() : null; }
-    private String getCity(PhysicalAddress address) { return address != null ? address.city() : null; }
-    private String getState(PhysicalAddress address) { return address != null ? address.state() : null; }
-    private String getCountry(PhysicalAddress address) { return address != null ? address.countryOrRegion() : null; }
-    private String getPostalCode(PhysicalAddress address) { return address != null ? address.postalCode() : null; }
 }
