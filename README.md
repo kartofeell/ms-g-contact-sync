@@ -4,10 +4,41 @@ A Java 25 application designed to synchronize and deduplicate contacts between H
 
 ## Overview
 
-Managing contacts across different ecosystems can be challenging. This tool aims to provide a reliable way to:
-1.  **Fetch** contacts from Hotmail and GMail.
-2.  **Deduplicate** entries based on common fields (email, phone, name).
-3.  **Synchronize** changes between both platforms to maintain a unified contact list.
+Managing contacts across different ecosystems can be challenging. This tool provides a systematic workflow to consolidate, clean, and synchronize contacts between Hotmail (Microsoft Graph) and GMail (Google People API):
+
+1.  **Fetch**: Securely download contacts from both platforms into local CSV storage.
+2.  **Consolidate**: Concatenate contacts from multiple sources into a single unified list.
+3.  **Deduplicate**: Identify potential duplicates using flexible matching criteria (Name, Email, Phone) and resolve them through an interactive merging process that preserves maximum information (e.g., building email supersets).
+4.  **Clean**: Automatically sanitize data by trimming whitespaces and normalizing non-breaking spaces.
+5.  **Replicate**: Plan cross-platform replication to ensure both accounts have the same set of contacts.
+6.  **Synchronize**: Safely push changes back to the servers with **optimistic locking** and **interactive conflict resolution**, ensuring no accidental data loss.
+7.  **Export**: Generate standardized VCard files for backup or use in other applications.
+
+## Detailed Workflow & Features
+
+The application follows a structured pipeline defined by the project's [specifications](./spec/):
+
+### 1. Data Acquisition ([US1](./spec/01-fetching-contacts-from-hotmail.md), [US3](./spec/03-fetching-contacts-from-gmail.md))
+- **Hotmail (Microsoft Graph)**: Fetches all retrieveable attributes and stores them in a local CSV.
+- **GMail (Google People API)**: Fetches contacts with configurable output paths and source tracking.
+
+### 2. Processing & Deduplication ([US4](./spec/04-contactenating-contacts.md), [US6](./spec/06-find-duplicates.md), [US7](./spec/07-merge-duplicates.md))
+- **Concatenation**: Merges Hotmail and GMail CSVs into a single list with source labels.
+- **Duplicate Detection**: Finds duplicates within the *same* source using matching rules for Name, Email, or the last 6 digits of Phone numbers.
+- **Interactive Merging**: Users resolve conflicts manually. The tool builds a unique `EmailAddresses` superset to ensure no data is lost during merging.
+
+### 3. Sanitization & Replication ([US8](./spec/08-cleanup.md), [US9](./spec/09-replication.md))
+- **Cleanup**: Strips leading/trailing whitespaces and replaces non-breaking spaces (`\u00A0`) with regular spaces.
+- **Cross-Source Replication**: Matches contacts across different platforms to identify missing entries (`Create`), outdated information (`Update`), or redundant contacts (`Delete`).
+
+### 4. Safe Synchronization ([US10](./spec/10-synchronize-with-hotmail.md), [US11](./spec/11-synchronize-with-gmail.md))
+- **Confirmation**: Always requires explicit user consent before modifying server-side data.
+- **Automated Backup**: Generates a fresh local backup immediately before any sync operation.
+- **Optimistic Locking**: Uses `LastModifiedDateTime` (Hotmail) and `ETag` (GMail) to detect if a contact was changed remotely while processing locally.
+- **Conflict Resolution**: If a remote change is detected, the `InteractiveDuplicateMerger` is triggered to handle the discrepancy safely.
+
+### 5. Export ([US5](./spec/05-convert-into-vcard.md))
+- Generates a standard VCard file from the consolidated CSV, optimized for easy import into Google Contacts or other services.
 
 ## Prerequisites
 
