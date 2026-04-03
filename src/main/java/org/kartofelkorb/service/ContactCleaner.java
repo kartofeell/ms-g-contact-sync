@@ -58,7 +58,9 @@ public class ContactCleaner {
         if (str == null) {
             return null;
         }
-        return str.trim();
+        String replaced = str.replace('\u00A0', ' ');
+        String trimmed = replaced.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private List<String> cleanList(List<String> list) {
@@ -68,7 +70,8 @@ public class ContactCleaner {
         List<String> cleanedList = new ArrayList<>();
         for (String item : list) {
             if (item != null) {
-                String trimmed = item.trim();
+                String replaced = item.replace('\u00A0', ' ');
+                String trimmed = replaced.trim();
                 if (!trimmed.isEmpty()) {
                     cleanedList.add(trimmed);
                 }

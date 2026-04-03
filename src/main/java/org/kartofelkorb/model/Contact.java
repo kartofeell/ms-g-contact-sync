@@ -68,5 +68,18 @@ public record Contact(
             newSource
         );
     }
+
+    public Contact withDisplayName(String newDisplayName) {
+        return new Contact(
+            id, newDisplayName, givenName, surname, middleName, nickName, title, generation, initials, fileAs,
+            yomiGivenName, yomiSurname, yomiCompanyName,
+            jobTitle, companyName, department, officeLocation, manager, assistantName, profession, businessHomePage,
+            emailAddresses, businessPhones, homePhones, mobilePhone, imAddresses,
+            businessAddress, homeAddress, otherAddress,
+            birthday, spouseName, children, personalNotes,
+            categories, createdDateTime, lastModifiedDateTime,
+            source
+        );
+    }
 }
 

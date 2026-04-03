@@ -2,6 +2,7 @@
 
 As a user, I would like make sure the information stored in attributes of contacts is clean and well formatted.
 - Go through all contacts, all attributes, and remove leading and trailing whitespaces from all of them
+- Replace all non-breakable-space characters with regular space characters.
 - Use list of concatenated contacts and list of merged duplicated resolutions as an input.
 - For merged duplicate resolutions, analyze only contacts with `Update` operation
 - Produce output as a new CSV file will contain all contacts modified as a result of the cleanup, as well as all results of duplicate resolutions, cleaned up as well.

@@ -81,6 +81,18 @@ class ContactCleanerTest {
         assertEquals("12345", cleaned.businessAddress().postalCode());
     }
 
+    @Test
+    void testReplaceNonBreakingSpaces() {
+        String withNBSP = "John\u00A0Doe"; // John&nbsp;Doe
+        Contact contact = createEmptyContact().withDisplayName(withNBSP);
+        
+        Contact cleaned = cleaner.clean(contact);
+        
+        assertEquals("John Doe", cleaned.displayName());
+        assertFalse(cleaned.displayName().contains("\u00A0"));
+        assertTrue(cleaned.displayName().contains(" "));
+    }
+
     private Contact createEmptyContact() {
         return new Contact(
                 "id", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
