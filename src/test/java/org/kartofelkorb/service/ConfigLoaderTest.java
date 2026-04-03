@@ -23,7 +23,7 @@ class ConfigLoaderTest {
                          "google.client.secret=test-google-secret\n" +
                          "storage.csv.path.hotmail=test-hotmail-contacts.csv\n" +
                          "storage.csv.path.gmail=test-gmail-contacts.csv\n" +
-                         "storage.csv.path.merged=test-merged-contacts.csv\n" +
+                         "storage.csv.path.contactenated=test-contactenated-contacts.csv\n" +
                          "storage.vcard.path=test-vcard-contacts.vcf";
         Files.writeString(configFile, content);
 
@@ -35,7 +35,7 @@ class ConfigLoaderTest {
         assertEquals("test-google-secret", config.googleClientSecret());
         assertEquals("test-hotmail-contacts.csv", config.hotmailCsvPath());
         assertEquals("test-gmail-contacts.csv", config.gmailCsvPath());
-        assertEquals("test-merged-contacts.csv", config.mergedCsvPath());
+        assertEquals("test-contactenated-contacts.csv", config.contactenatedCsvPath());
         assertEquals("test-vcard-contacts.vcf", config.vcardPath());
     }
 
@@ -55,8 +55,8 @@ class ConfigLoaderTest {
         assertEquals("test-google-secret", config.googleClientSecret());
         assertEquals("hotmail_contacts.csv", config.hotmailCsvPath());
         assertEquals("gmail_contacts.csv", config.gmailCsvPath());
-        assertEquals("merged_contacts.csv", config.mergedCsvPath());
-        assertEquals("merged_contacts.vcf", config.vcardPath());
+        assertEquals("contactenated_contacts.csv", config.contactenatedCsvPath());
+        assertEquals("contactenated_contacts.vcf", config.vcardPath());
     }
 
     @Test

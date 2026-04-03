@@ -13,8 +13,8 @@ Managing contacts across different ecosystems can be challenging. This tool aims
 
 - [x] Fetch contacts from Hotmail account and store them locally (CSV).
 - [x] Fetch contacts from GMail account and store them locally (CSV).
-- [x] Merge contacts from both sources into a single CSV with source tracking.
-- [x] Deduplication logic for merging overlapping contact information.
+- [x] Contactenate contacts from both sources into a single CSV with source tracking.
+- [x] Deduplication logic for contactenating overlapping contact information.
 - [ ] Two-way or one-way synchronization.
 - [ ] Local storage for offline analysis and backup.
 
@@ -62,8 +62,8 @@ To use the application, you need to set up both Azure AD and Google Cloud Applic
 3. (Optional) Adjust the output CSV paths:
    - `storage.csv.path.hotmail` (default: `hotmail_contacts.csv`)
    - `storage.csv.path.gmail` (default: `gmail_contacts.csv`)
-   - `storage.csv.path.merged` (default: `merged_contacts.csv`)
-   - `storage.vcard.path` (default: `merged_contacts.vcf`)
+   - `storage.csv.path.contactenated` (default: `contactenated_contacts.csv`)
+   - `storage.vcard.path` (default: `contactenated_contacts.vcf`)
    - `storage.csv.path.duplicates` (default: `duplicates.csv`)
 
 ## Usage
@@ -84,11 +84,11 @@ The application uses **PicoCLI** for command-line options. You must specify whic
   ```bash
   ./gradlew run --args="--both"
   ```
-- **Merge existing CSV files:**
+- **Contactenate existing CSV files:**
   ```bash
-  ./gradlew run --args="--merge"
+  ./gradlew run --args="--contactenate"
   ```
-- **Convert merged CSV to VCard:**
+- **Convert contactenated CSV to VCard:**
   ```bash
   ./gradlew run --args="--vcard"
   ```

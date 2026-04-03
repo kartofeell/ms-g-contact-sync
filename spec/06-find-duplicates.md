@@ -1,7 +1,7 @@
 # User Story 6 - Find duplicates
 
-As a user, I would like to have an ability to find duplicates in the merged contact list, stored in CSV
-- Use merged contacts CSV as the source of truth
+As a user, I would like to have an ability to find duplicates in the contactenated contact list, stored in CSV
+- Use contactenated contacts CSV as the source of truth
 - Compare all contacts with each other in order to find similar ones
 - Contact is similar when either name matches, last six digits of phone number matches, or email addresses are the same
 - Make comparison case-insensitive, and ignore white spaces

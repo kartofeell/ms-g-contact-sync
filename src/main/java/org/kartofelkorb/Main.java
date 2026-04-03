@@ -48,13 +48,13 @@ public class Main implements Callable<Integer> {
     @Option(names = {"--both"}, description = "Fetch both Hotmail and Gmail contacts")
     boolean both;
 
-    @Option(names = {"--merge"}, description = "Merge previously fetched contacts from both sources")
-    boolean merge;
+    @Option(names = {"--contactenate"}, description = "Contactenate previously fetched contacts from both sources")
+    boolean contactenate;
 
-    @Option(names = {"--vcard"}, description = "Convert merged CSV to VCard format")
+    @Option(names = {"--vcard"}, description = "Convert contactenated CSV to VCard format")
     boolean vcard;
 
-    @Option(names = {"--find-duplicates"}, description = "Find duplicates in the merged contacts CSV")
+    @Option(names = {"--find-duplicates"}, description = "Find duplicates in the contactenated contacts CSV")
     boolean findDuplicates;
 
     public static void main(String[] args) {
@@ -64,8 +64,8 @@ public class Main implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (!hotmail && !gmail && !both && !merge && !vcard && !findDuplicates) {
-            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --merge, --vcard, or --find-duplicates");
+        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates) {
+            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, or --find-duplicates");
             return 1;
         }
 
@@ -90,8 +90,8 @@ public class Main implements Callable<Integer> {
             runGmailSync(config);
         }
 
-        if (merge) {
-            runMerge(config);
+        if (contactenate) {
+            runContactenate(config);
         }
 
         if (vcard) {
@@ -180,8 +180,8 @@ public class Main implements Callable<Integer> {
         }
     }
 
-    private void runMerge(AppConfig config) {
-        System.out.println("Starting Contact Merge...");
+    private void runContactenate(AppConfig config) {
+        System.out.println("Starting Contact Contactenate...");
         try {
             List<Contact> allContacts = new java.util.ArrayList<>();
             
@@ -209,28 +209,28 @@ public class Main implements Callable<Integer> {
                 System.out.println("Gmail contacts file not found: " + config.gmailCsvPath());
             }
 
-            Path mergedPath = Paths.get(config.mergedCsvPath());
-            System.out.println("Storing " + allContacts.size() + " merged contacts to " + mergedPath.toAbsolutePath() + "...");
-            CsvContactStorage storage = new CsvContactStorage(mergedPath);
+            Path contactenatedPath = Paths.get(config.contactenatedCsvPath());
+            System.out.println("Storing " + allContacts.size() + " contactenated contacts to " + contactenatedPath.toAbsolutePath() + "...");
+            CsvContactStorage storage = new CsvContactStorage(contactenatedPath);
             storage.store(allContacts);
-            System.out.println("Merge Done!");
+            System.out.println("Contactenate Done!");
         } catch (Exception e) {
-            System.err.println("An error occurred during merge: " + e.getMessage());
+            System.err.println("An error occurred during contactenate: " + e.getMessage());
         }
     }
 
     private void runVcardExport(AppConfig config) {
         System.out.println("Starting VCard Export...");
         try {
-            Path mergedPath = Paths.get(config.mergedCsvPath());
-            if (!java.nio.file.Files.exists(mergedPath)) {
-                System.out.println("Merged contacts file not found: " + config.mergedCsvPath());
-                System.out.println("Please run --merge first.");
+            Path contactenatedPath = Paths.get(config.contactenatedCsvPath());
+            if (!java.nio.file.Files.exists(contactenatedPath)) {
+                System.out.println("Contactenated contacts file not found: " + config.contactenatedCsvPath());
+                System.out.println("Please run --contactenate first.");
                 return;
             }
 
-            System.out.println("Reading merged contacts...");
-            org.kartofelkorb.service.impl.CsvContactReader reader = new org.kartofelkorb.service.impl.CsvContactReader(mergedPath);
+            System.out.println("Reading contactenated contacts...");
+            org.kartofelkorb.service.impl.CsvContactReader reader = new org.kartofelkorb.service.impl.CsvContactReader(contactenatedPath);
             List<Contact> contacts = reader.readAll();
 
             Path vcardPath = Paths.get(config.vcardPath());
@@ -246,15 +246,15 @@ public class Main implements Callable<Integer> {
     private void runFindDuplicates(AppConfig config) {
         System.out.println("Starting Find Duplicates...");
         try {
-            Path mergedPath = Paths.get(config.mergedCsvPath());
-            if (!java.nio.file.Files.exists(mergedPath)) {
-                System.out.println("Merged contacts file not found: " + config.mergedCsvPath());
-                System.out.println("Please run --merge first.");
+            Path contactenatedPath = Paths.get(config.contactenatedCsvPath());
+            if (!java.nio.file.Files.exists(contactenatedPath)) {
+                System.out.println("Contactenated contacts file not found: " + config.contactenatedCsvPath());
+                System.out.println("Please run --contactenate first.");
                 return;
             }
 
-            System.out.println("Reading merged contacts...");
-            org.kartofelkorb.service.impl.CsvContactReader reader = new org.kartofelkorb.service.impl.CsvContactReader(mergedPath);
+            System.out.println("Reading contactenated contacts...");
+            org.kartofelkorb.service.impl.CsvContactReader reader = new org.kartofelkorb.service.impl.CsvContactReader(contactenatedPath);
             List<Contact> contacts = reader.readAll();
 
             System.out.println("Finding duplicates...");

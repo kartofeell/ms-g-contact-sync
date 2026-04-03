@@ -34,5 +34,5 @@ This document provides context and guidelines for AI agents (like Gemini CLI, Gi
 ## Common Tasks for Agents
 - Implementing fetchers for specific APIs.
 - Refining deduplication algorithms.
-- Writing unit tests for contact merging logic.
+- Writing unit tests for contact contactenating logic.
 - Updating documentation.
