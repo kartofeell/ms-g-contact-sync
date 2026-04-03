@@ -35,7 +35,7 @@ To use the application, you need to set up both Azure AD and Google Cloud Applic
 4. For **"Supported account types"**, select **"Personal Microsoft accounts only"**.
 5. For **"Redirect URI"**, select **"Public client/native (mobile & desktop)"** and use `http://localhost`.
 6. Go to **"API permissions"** -> **"Add a permission"** -> **"Microsoft Graph"** -> **"Delegated permissions"**.
-7. Search for and add **"Contacts.Read"**.
+7. Search for and add **"Contacts.ReadWrite"**. (If you only want to fetch, `Contacts.Read` is enough, but synchronization requires write access).
 8. From the **"Overview"** page, copy the **"Application (client) ID"**.
 
 ### Google Cloud (GMail)

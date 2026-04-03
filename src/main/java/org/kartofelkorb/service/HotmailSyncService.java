@@ -79,9 +79,11 @@ public class HotmailSyncService {
                             com.microsoft.graph.models.Contact graphContact = GraphModelMapper.map(op.contact());
                             graphClient.me().contacts().byContactId(op.contact().id()).patch(graphContact);
                             out.println("Updated contact: " + op.contact().displayName());
-                        } else {
+                        } else if (op.operation() == Operation.DELETE) {
                             graphClient.me().contacts().byContactId(op.contact().id()).delete();
                             out.println("Deleted contact: " + op.contact().displayName());
+                        } else {
+                            throw new IllegalStateException("Unknown Operation: " + op.operation());
                         }
                     } else {
                         // Conflict
@@ -103,9 +105,8 @@ public class HotmailSyncService {
                                 com.microsoft.graph.models.Contact graphContact = GraphModelMapper.map(resolution.contact());
                                 graphClient.me().contacts().byContactId(resolution.contact().id()).patch(graphContact);
                                 out.println("Applied resolved UPDATE to contact: " + resolution.contact().displayName());
-                            } else if (resolution.operation() == Operation.DELETE) {
-                                graphClient.me().contacts().byContactId(resolution.contact().id()).delete();
-                                out.println("Applied resolved DELETE to contact: " + resolution.contact().displayName());
+                            } else {
+                                throw new IllegalStateException("Unexpected Operation: " + resolution.operation());
                             }
                             resolvedConflicts.add(resolution);
                         } else {

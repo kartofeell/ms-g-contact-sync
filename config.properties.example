@@ -10,7 +10,7 @@
 # 5. For "Supported account types", select "Personal Microsoft accounts only".
 # 6. For "Redirect URI", select "Public client/native (mobile & desktop)" and use "http://localhost".
 # 7. Go to "API permissions" -> "Add a permission" -> "Microsoft Graph" -> "Delegated permissions".
-# 8. Search for and add "Contacts.Read".
+# 8. Search for and add "Contacts.ReadWrite". (Previously "Contacts.Read" was enough for fetching, but synchronization requires write access).
 # 9. Once registered, you will find the "Application (client) ID" on the "Overview" page.
 
 # Your Azure Application (Client) ID
