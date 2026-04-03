@@ -10,7 +10,7 @@ import java.util.List;
 
 public class GraphModelMapper {
 
-    public static com.microsoft.graph.models.Contact map(Contact contact) {
+    public com.microsoft.graph.models.Contact map(Contact contact) {
         com.microsoft.graph.models.Contact graphContact = new com.microsoft.graph.models.Contact();
 
         if (contact.givenName() != null) graphContact.setGivenName(contact.givenName());
@@ -34,9 +34,9 @@ public class GraphModelMapper {
         if (contact.businessHomePage() != null) graphContact.setBusinessHomePage(contact.businessHomePage());
 
         if (contact.emailAddresses() != null && !contact.emailAddresses().isEmpty()) {
-            List<EmailAddress> emails = new ArrayList<>();
+            List<com.microsoft.graph.models.EmailAddress> emails = new ArrayList<>();
             for (String email : contact.emailAddresses()) {
-                EmailAddress ea = new EmailAddress();
+                com.microsoft.graph.models.EmailAddress ea = new com.microsoft.graph.models.EmailAddress();
                 ea.setAddress(email);
                 emails.add(ea);
             }
@@ -64,9 +64,9 @@ public class GraphModelMapper {
         return graphContact;
     }
 
-    private static PhysicalAddress mapAddress(org.kartofelkorb.model.PhysicalAddress address) {
+    private com.microsoft.graph.models.PhysicalAddress mapAddress(org.kartofelkorb.model.PhysicalAddress address) {
         if (address == null) return null;
-        PhysicalAddress pa = new PhysicalAddress();
+        com.microsoft.graph.models.PhysicalAddress pa = new com.microsoft.graph.models.PhysicalAddress();
         if (address.street() != null) pa.setStreet(address.street());
         if (address.city() != null) pa.setCity(address.city());
         if (address.state() != null) pa.setState(address.state());

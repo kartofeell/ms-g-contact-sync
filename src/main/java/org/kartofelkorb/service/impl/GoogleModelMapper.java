@@ -9,7 +9,7 @@ import java.util.List;
 
 public class GoogleModelMapper {
 
-    public static Person map(Contact contact) {
+    public Person map(Contact contact) {
         Person person = new Person();
 
         // Name
@@ -162,7 +162,7 @@ public class GoogleModelMapper {
         return person;
     }
 
-    private static Address mapAddress(PhysicalAddress physicalAddress, String type) {
+    private Address mapAddress(PhysicalAddress physicalAddress, String type) {
         if (physicalAddress == null) return null;
         Address address = new Address();
         address.setType(type);

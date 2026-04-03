@@ -1,10 +1,9 @@
 package org.kartofelkorb.service;
 
-import com.google.api.services.people.v1.PeopleService;
-import com.google.api.services.people.v1.model.Person;
+import com.microsoft.graph.models.Contact;
+import com.microsoft.graph.serviceclient.GraphServiceClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.kartofelkorb.model.Contact;
 import org.kartofelkorb.model.ContactResolution;
 import org.kartofelkorb.model.Operation;
 import org.mockito.Answers;
@@ -22,35 +21,29 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-class GmailSyncServiceTest {
+class MicrosoftSyncServiceTest {
 
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
-    private PeopleService peopleService;
+    private GraphServiceClient graphClient;
 
-    private GmailSyncService syncService;
+    private MicrosoftSyncService syncService;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
-        syncService = new GmailSyncService(peopleService);
-        
-        // Mock get() to return a Person with an etag
-        Person mockPerson = new Person().setEtag("mock-etag");
-        when(peopleService.people().get(anyString()).setPersonFields(anyString()).execute())
-                .thenReturn(mockPerson);
+        syncService = new MicrosoftSyncService(graphClient, new org.kartofelkorb.service.impl.GraphModelMapper());
     }
 
-    private Contact createContact(String id, String name, OffsetDateTime modified) {
-        return new Contact(
+    private org.kartofelkorb.model.Contact createContact(String id, String name, OffsetDateTime modified) {
+        return new org.kartofelkorb.model.Contact(
                 id, name, null, null, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null,
                 Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, Collections.emptyList(),
                 null, null, null,
                 null, null, Collections.emptyList(), null, Collections.emptyList(),
-                null, modified, "Gmail"
+                null, modified, "Hotmail"
         );
     }
 
@@ -69,13 +62,13 @@ class GmailSyncServiceTest {
         ByteArrayInputStream in = new ByteArrayInputStream("y\n".getBytes(StandardCharsets.UTF_8));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        Contact localContact = createContact("1", "John", OffsetDateTime.now());
+        org.kartofelkorb.model.Contact localContact = createContact("1", "John", OffsetDateTime.now());
         ContactResolution op = new ContactResolution(Operation.CREATE, localContact);
 
         List<ContactResolution> resolved = syncService.sync(Collections.singletonList(op), Collections.emptyList(), in, new PrintStream(out));
         assertTrue(resolved.isEmpty()); // Creates aren't conflicts
 
-        verify(peopleService.people().createContact(any(Person.class)), times(1)).execute();
+        verify(graphClient.me().contacts(), times(1)).post(any(Contact.class));
     }
 
     @Test
@@ -84,15 +77,15 @@ class GmailSyncServiceTest {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         OffsetDateTime time = OffsetDateTime.now();
-        Contact localContact = createContact("1", "John", time);
-        Contact backupContact = createContact("1", "Old John", time);
+        org.kartofelkorb.model.Contact localContact = createContact("1", "John", time);
+        org.kartofelkorb.model.Contact backupContact = createContact("1", "Old John", time);
 
         ContactResolution op = new ContactResolution(Operation.UPDATE, localContact);
 
         List<ContactResolution> resolved = syncService.sync(Collections.singletonList(op), Collections.singletonList(backupContact), in, new PrintStream(out));
         assertTrue(resolved.isEmpty());
 
-        verify(peopleService.people().updateContact(eq("1"), any(Person.class)), times(1)).setUpdatePersonFields(anyString());
+        verify(graphClient.me().contacts().byContactId("1"), times(1)).patch(any(Contact.class));
     }
 
     @Test
@@ -101,15 +94,15 @@ class GmailSyncServiceTest {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         OffsetDateTime time = OffsetDateTime.now();
-        Contact localContact = createContact("1", "John", time);
-        Contact backupContact = createContact("1", "John", time);
+        org.kartofelkorb.model.Contact localContact = createContact("1", "John", time);
+        org.kartofelkorb.model.Contact backupContact = createContact("1", "John", time);
 
         ContactResolution op = new ContactResolution(Operation.DELETE, localContact);
 
         List<ContactResolution> resolved = syncService.sync(Collections.singletonList(op), Collections.singletonList(backupContact), in, new PrintStream(out));
         assertTrue(resolved.isEmpty());
 
-        verify(peopleService.people().deleteContact("1"), times(1)).execute();
+        verify(graphClient.me().contacts().byContactId("1"), times(1)).delete();
     }
 
     @Test
@@ -121,8 +114,8 @@ class GmailSyncServiceTest {
         OffsetDateTime serverTime = OffsetDateTime.now();
         OffsetDateTime localTime = serverTime.minusDays(1);
         
-        Contact localContact = createContact("1", "John Local", localTime);
-        Contact backupContact = createContact("1", "John Server", serverTime);
+        org.kartofelkorb.model.Contact localContact = createContact("1", "John Local", localTime);
+        org.kartofelkorb.model.Contact backupContact = createContact("1", "John Server", serverTime);
 
         ContactResolution op = new ContactResolution(Operation.UPDATE, localContact);
 
@@ -131,6 +124,6 @@ class GmailSyncServiceTest {
         assertEquals(1, resolved.size());
         assertEquals(Operation.UPDATE, resolved.get(0).operation());
 
-        verify(peopleService.people().updateContact(eq("1"), any(Person.class)), times(1)).setUpdatePersonFields(anyString());
+        verify(graphClient.me().contacts().byContactId("1"), times(1)).patch(any(Contact.class));
     }
 }

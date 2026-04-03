@@ -1,6 +1,8 @@
 package org.kartofelkorb.service;
 
 import org.kartofelkorb.model.AppConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -8,6 +10,7 @@ import java.io.InputStream;
 import java.util.Properties;
 
 public class ConfigLoader {
+    private static final Logger logger = LoggerFactory.getLogger(ConfigLoader.class);
     private final String configPath;
 
     public ConfigLoader(String configPath) {
@@ -19,6 +22,8 @@ public class ConfigLoader {
         try (InputStream input = new FileInputStream(configPath)) {
             props.load(input);
         }
+
+        validate(props);
 
         return new AppConfig(
                 props.getProperty("azure.client.id"),
@@ -35,5 +40,19 @@ public class ConfigLoader {
                 props.getProperty("storage.csv.path.hotmail.sync.resolutions", "hotmail_sync_resolutions.csv"),
                 props.getProperty("storage.csv.path.gmail.sync.resolutions", "gmail_sync_resolutions.csv")
         );
+    }
+
+    private void validate(Properties props) {
+        String azureId = props.getProperty("azure.client.id");
+        if (azureId == null || azureId.isBlank() || azureId.contains("YOUR_CLIENT_ID")) {
+            logger.warn("Microsoft Azure client ID is not configured. Microsoft synchronization will be unavailable.");
+        }
+        
+        String googleId = props.getProperty("google.client.id");
+        String googleSecret = props.getProperty("google.client.secret");
+        if (googleId == null || googleId.isBlank() || googleId.contains("YOUR_GOOGLE_CLIENT_ID") ||
+            googleSecret == null || googleSecret.isBlank() || googleSecret.contains("YOUR_GOOGLE_CLIENT_SECRET")) {
+            logger.warn("Google client ID or secret is not configured. Google synchronization will be unavailable.");
+        }
     }
 }
