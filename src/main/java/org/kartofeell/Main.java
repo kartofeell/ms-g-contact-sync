@@ -1,16 +1,4 @@
-package org.example;
-
-import com.azure.identity.InteractiveBrowserCredential;
-import com.azure.identity.InteractiveBrowserCredentialBuilder;
-import com.microsoft.graph.serviceclient.GraphServiceClient;
-import org.example.model.Contact;
-import org.example.service.impl.CsvContactStorage;
-import org.example.service.impl.HotmailContactFetcher;
-
-import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.List;
+package org.kartofeell;
 
 public class Main {
     public static void main(String[] args) {

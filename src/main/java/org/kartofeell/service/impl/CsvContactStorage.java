@@ -1,9 +1,9 @@
-package org.example.service.impl;
+package org.kartofeell.service.impl;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
-import org.example.model.Contact;
-import org.example.service.ContactStorage;
+import org.kartofeell.model.Contact;
+import org.kartofeell.service.ContactStorage;
 
 import java.io.BufferedWriter;
 import java.io.IOException;

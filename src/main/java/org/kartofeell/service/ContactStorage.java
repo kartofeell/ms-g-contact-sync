@@ -1,6 +1,6 @@
-package org.example.service;
+package org.kartofeell.service;
 
-import org.example.model.Contact;
+import org.kartofeell.model.Contact;
 import java.util.List;
 import java.io.IOException;
 
