@@ -63,6 +63,9 @@ public class Main implements Callable<Integer> {
     @Option(names = {"--cleanup"}, description = "Clean up whitespaces from contacts and merge with resolutions")
     boolean cleanup;
 
+    @Option(names = {"--replicate"}, description = "Replicate contacts across sources")
+    boolean replicate;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
         System.exit(exitCode);
@@ -70,8 +73,8 @@ public class Main implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates && !mergeDuplicates && !cleanup) {
-            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, --find-duplicates, --merge-duplicates, or --cleanup");
+        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates && !mergeDuplicates && !cleanup && !replicate) {
+            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, --find-duplicates, --merge-duplicates, --cleanup, or --replicate");
             return 1;
         }
 
@@ -114,6 +117,10 @@ public class Main implements Callable<Integer> {
 
         if (cleanup) {
             runCleanup(config);
+        }
+
+        if (replicate) {
+            runReplication(config);
         }
 
         return 0;
@@ -361,6 +368,46 @@ public class Main implements Callable<Integer> {
             System.out.println("Cleanup Done!");
         } catch (Exception e) {
             System.err.println("An error occurred during cleanup: " + e.getMessage());
+        }
+    }
+
+    private void runReplication(AppConfig config) {
+        System.out.println("Starting Replication...");
+        try {
+            Path contactenatedPath = Paths.get(config.contactenatedCsvPath());
+            if (!java.nio.file.Files.exists(contactenatedPath)) {
+                System.out.println("Contactenated contacts file not found: " + config.contactenatedCsvPath());
+                System.out.println("Please run --contactenate first.");
+                return;
+            }
+
+            System.out.println("Reading contactenated contacts...");
+            org.kartofelkorb.service.ContactReader contactReader = new org.kartofelkorb.service.impl.CsvContactReader(contactenatedPath);
+            List<Contact> contacts = contactReader.readAll();
+
+            Path cleanupPath = Paths.get(config.cleanupCsvPath());
+            List<org.kartofelkorb.model.ContactResolution> resolutions = new java.util.ArrayList<>();
+            if (java.nio.file.Files.exists(cleanupPath)) {
+                System.out.println("Reading cleaned up contacts...");
+                org.kartofelkorb.service.ResolutionReader resolutionReader = new org.kartofelkorb.service.impl.CsvResolutionReader(cleanupPath);
+                resolutions = resolutionReader.readAll();
+            } else {
+                System.out.println("No cleanup contacts file found. Proceeding without cleanup operations.");
+            }
+
+            System.out.println("Performing replication matching...");
+            org.kartofelkorb.service.ReplicationService replicationService = new org.kartofelkorb.service.ReplicationService();
+            List<org.kartofelkorb.model.ContactResolution> operations = replicationService.replicate(contacts, resolutions, System.in, System.out);
+
+            Path replicationPath = Paths.get(config.replicationCsvPath());
+            System.out.println("Exporting " + operations.size() + " replication operations to " + replicationPath.toAbsolutePath() + "...");
+            org.kartofelkorb.service.ResolutionStorage storage = new org.kartofelkorb.service.impl.CsvResolutionStorage(replicationPath);
+            storage.store(operations);
+            
+            System.out.println("Replication Done!");
+        } catch (Exception e) {
+            System.err.println("An error occurred during replication: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

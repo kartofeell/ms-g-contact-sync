@@ -38,3 +38,4 @@ storage.vcard.path=contactenated_contacts.vcf
 storage.csv.path.duplicates=duplicates.csv
 storage.csv.path.merged_resolutions=merged_resolutions.csv
 storage.csv.path.cleanup=cleanup_contacts.csv
+storage.csv.path.replication=replication_operations.csv

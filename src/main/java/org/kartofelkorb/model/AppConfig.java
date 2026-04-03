@@ -10,5 +10,6 @@ public record AppConfig(
     String vcardPath,
     String duplicatesCsvPath,
     String mergedResolutionsCsvPath,
-    String cleanupCsvPath
+    String cleanupCsvPath,
+    String replicationCsvPath
 ) {}
