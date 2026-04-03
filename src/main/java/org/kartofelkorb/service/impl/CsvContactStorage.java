@@ -3,6 +3,7 @@ package org.kartofelkorb.service.impl;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.kartofelkorb.model.Contact;
+import org.kartofelkorb.model.PhysicalAddress;
 import org.kartofelkorb.service.ContactStorage;
 
 import java.io.BufferedWriter;
@@ -63,9 +64,9 @@ public class CsvContactStorage implements ContactStorage {
                         String.join(";", contact.homePhones()),
                         contact.mobilePhone(),
                         String.join(";", contact.imAddresses()),
-                        contact.businessAddress(),
-                        contact.homeAddress(),
-                        contact.otherAddress(),
+                        formatAddress(contact.businessAddress()),
+                        formatAddress(contact.homeAddress()),
+                        formatAddress(contact.otherAddress()),
                         contact.birthday(),
                         contact.spouseName(),
                         String.join(";", contact.children()),
@@ -77,5 +78,18 @@ public class CsvContactStorage implements ContactStorage {
             }
             csvPrinter.flush();
         }
+    }
+
+    private String formatAddress(PhysicalAddress address) {
+        if (address == null) return null;
+        StringBuilder sb = new StringBuilder();
+        if (address.street() != null) sb.append(address.street()).append(", ");
+        if (address.city() != null) sb.append(address.city()).append(", ");
+        if (address.state() != null) sb.append(address.state()).append(", ");
+        if (address.countryOrRegion() != null) sb.append(address.countryOrRegion()).append(", ");
+        if (address.postalCode() != null) sb.append(address.postalCode());
+        String result = sb.toString().trim();
+        if (result.endsWith(",")) result = result.substring(0, result.length() - 1);
+        return result.isEmpty() ? null : result;
     }
 }

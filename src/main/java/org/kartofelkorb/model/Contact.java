@@ -36,10 +36,10 @@ public record Contact(
     String mobilePhone,
     List<String> imAddresses,
 
-    // Address properties (simplified to strings for CSV)
-    String businessAddress,
-    String homeAddress,
-    String otherAddress,
+    // Address properties
+    PhysicalAddress businessAddress,
+    PhysicalAddress homeAddress,
+    PhysicalAddress otherAddress,
 
     // Personal details
     OffsetDateTime birthday,

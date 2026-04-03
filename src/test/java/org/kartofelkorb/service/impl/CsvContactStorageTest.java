@@ -4,6 +4,7 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.kartofelkorb.model.Contact;
+import org.kartofelkorb.model.PhysicalAddress;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -32,7 +33,10 @@ class CsvContactStorageTest {
                         "YomiG", "YomiS", "YomiC",
                         "Engineer", "Acme", "IT", "London", "Manager", "Assistant", "Dev", "http://acme.com",
                         List.of("john@example.com"), List.of("123"), List.of("456"), "789", List.of("im"),
-                        "Street 1", "Home 1", "Other 1", now, "Spouse", List.of("Child"), "Notes",
+                        new PhysicalAddress("Street 1", "City 1", "State 1", "Country 1", "12345"),
+                        new PhysicalAddress("Home 1", "Home City", null, null, null),
+                        new PhysicalAddress("Other 1", null, null, null, null),
+                        now, "Spouse", List.of("Child"), "Notes",
                         List.of("Cat"), now, now),
                 new Contact("2", "Jane Smith", "Jane", "Smith", null, null, null, null, null, null,
                         null, null, null,
@@ -58,6 +62,9 @@ class CsvContactStorageTest {
             assertEquals("John Doe", record1.get("DisplayName"));
             assertEquals("YomiG", record1.get("YomiGivenName"));
             assertEquals("Engineer", record1.get("JobTitle"));
+            assertEquals("Street 1, City 1, State 1, Country 1, 12345", record1.get("BusinessAddress"));
+            assertEquals("Home 1, Home City", record1.get("HomeAddress"));
+            assertEquals("Other 1", record1.get("OtherAddress"));
 
             CSVRecord record2 = records.get(1);
             assertEquals("2", record2.get("ID"));

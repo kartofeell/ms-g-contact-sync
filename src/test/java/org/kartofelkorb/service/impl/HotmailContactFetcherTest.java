@@ -67,7 +67,8 @@ class HotmailContactFetcherTest {
         assertEquals("Engineer", contact.jobTitle());
         assertEquals("JohnYomi", contact.yomiGivenName());
         assertEquals(List.of("john@example.com"), contact.emailAddresses());
-        assertEquals("Main St 1, New York", contact.businessAddress());
+        assertEquals("Main St 1", contact.businessAddress().street());
+        assertEquals("New York", contact.businessAddress().city());
         assertEquals(birthday, contact.birthday());
     }
 }

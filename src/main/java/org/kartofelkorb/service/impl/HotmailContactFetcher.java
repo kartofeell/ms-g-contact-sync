@@ -74,9 +74,9 @@ public class HotmailContactFetcher implements ContactFetcher {
                 mc.getHomePhones() != null ? mc.getHomePhones() : Collections.emptyList(),
                 mc.getMobilePhone(),
                 mc.getImAddresses() != null ? mc.getImAddresses() : Collections.emptyList(),
-                formatAddress(mc.getBusinessAddress()),
-                formatAddress(mc.getHomeAddress()),
-                formatAddress(mc.getOtherAddress()),
+                mapAddress(mc.getBusinessAddress()),
+                mapAddress(mc.getHomeAddress()),
+                mapAddress(mc.getOtherAddress()),
                 mc.getBirthday(),
                 mc.getSpouseName(),
                 mc.getChildren() != null ? mc.getChildren() : Collections.emptyList(),
@@ -87,16 +87,14 @@ public class HotmailContactFetcher implements ContactFetcher {
         );
     }
 
-    private String formatAddress(PhysicalAddress address) {
+    private org.kartofelkorb.model.PhysicalAddress mapAddress(PhysicalAddress address) {
         if (address == null) return null;
-        StringBuilder sb = new StringBuilder();
-        if (address.getStreet() != null) sb.append(address.getStreet()).append(", ");
-        if (address.getCity() != null) sb.append(address.getCity()).append(", ");
-        if (address.getState() != null) sb.append(address.getState()).append(", ");
-        if (address.getCountryOrRegion() != null) sb.append(address.getCountryOrRegion()).append(", ");
-        if (address.getPostalCode() != null) sb.append(address.getPostalCode());
-        String result = sb.toString().trim();
-        if (result.endsWith(",")) result = result.substring(0, result.length() - 1);
-        return result.isEmpty() ? null : result;
+        return new org.kartofelkorb.model.PhysicalAddress(
+                address.getStreet(),
+                address.getCity(),
+                address.getState(),
+                address.getCountryOrRegion(),
+                address.getPostalCode()
+        );
     }
 }
