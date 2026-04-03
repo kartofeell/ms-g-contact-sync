@@ -13,6 +13,7 @@ Managing contacts across different ecosystems can be challenging. This tool aims
 
 - [x] Fetch contacts from Hotmail account and store them locally (CSV).
 - [x] Fetch contacts from GMail account and store them locally (CSV).
+- [x] Merge contacts from both sources into a single CSV with source tracking.
 - [ ] Deduplication logic for merging overlapping contact information.
 - [ ] Two-way or one-way synchronization.
 - [ ] Local storage for offline analysis and backup.
@@ -61,6 +62,7 @@ To use the application, you need to set up both Azure AD and Google Cloud Applic
 3. (Optional) Adjust the output CSV paths:
    - `storage.csv.path.hotmail` (default: `hotmail_contacts.csv`)
    - `storage.csv.path.gmail` (default: `gmail_contacts.csv`)
+   - `storage.csv.path.merged` (default: `merged_contacts.csv`)
 
 ## Usage
 
@@ -79,6 +81,10 @@ The application uses **PicoCLI** for command-line options. You must specify whic
 - **Fetch Both:**
   ```bash
   ./gradlew run --args="--both"
+  ```
+- **Merge existing CSV files:**
+  ```bash
+  ./gradlew run --args="--merge"
   ```
 
 The first time you run the application for each service, it will open a browser window for you to log in and grant consent for reading contacts.
