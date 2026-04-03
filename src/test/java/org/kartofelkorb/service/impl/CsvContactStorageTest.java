@@ -1,9 +1,9 @@
-package org.example.service.impl;
+package org.kartofelkorb.service.impl;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
-import org.example.model.Contact;
+import org.kartofelkorb.model.Contact;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

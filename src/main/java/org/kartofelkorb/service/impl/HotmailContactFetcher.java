@@ -1,11 +1,11 @@
-package org.example.service.impl;
+package org.kartofelkorb.service.impl;
 
 import com.microsoft.graph.models.EmailAddress;
 import com.microsoft.graph.models.ContactCollectionResponse;
 import com.microsoft.graph.models.PhysicalAddress;
 import com.microsoft.graph.serviceclient.GraphServiceClient;
-import org.example.model.Contact;
-import org.example.service.ContactFetcher;
+import org.kartofelkorb.model.Contact;
+import org.kartofelkorb.service.ContactFetcher;
 
 import java.util.Collections;
 import java.util.List;

@@ -1,4 +1,4 @@
-package org.example.model;
+package org.kartofelkorb.model;
 
 import java.time.OffsetDateTime;
 import java.util.List;

@@ -1,4 +1,4 @@
-package org.kartofeell;
+package org.kartofelkorb;
 
 public class Main {
     public static void main(String[] args) {
