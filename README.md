@@ -11,8 +11,8 @@ Managing contacts across different ecosystems can be challenging. This tool aims
 
 ## Features
 
-- [x] Fetch contacts from Hotmail account and store them locally (CSV/JSON).
-- [ ] Fetch contacts from GMail account.
+- [x] Fetch contacts from Hotmail account and store them locally (CSV).
+- [x] Fetch contacts from GMail account and store them locally (CSV).
 - [ ] Deduplication logic for merging overlapping contact information.
 - [ ] Two-way or one-way synchronization.
 - [ ] Local storage for offline analysis and backup.
@@ -24,7 +24,9 @@ Managing contacts across different ecosystems can be challenging. This tool aims
 
 ## Configuration
 
-To use the application, you need to set up an Azure AD Application Registration:
+To use the application, you need to set up both Azure AD and Google Cloud Application Registrations.
+
+### Azure AD (Hotmail)
 
 1. Sign in to [Azure Portal](https://portal.azure.com/).
 2. Search for **"App registrations"** and click **"New registration"**.
@@ -35,23 +37,51 @@ To use the application, you need to set up an Azure AD Application Registration:
 7. Search for and add **"Contacts.Read"**.
 8. From the **"Overview"** page, copy the **"Application (client) ID"**.
 
+### Google Cloud (GMail)
+
+1. Sign in to [Google Cloud Console](https://console.cloud.google.com/).
+2. Create a new project or select an existing one.
+3. Go to **"APIs & Services"** -> **"Library"** and enable **"Google People API"**.
+4. Go to **"APIs & Services"** -> **"Credentials"**.
+5. Click **"Create Credentials"** -> **"OAuth client ID"**.
+6. For **"Application type"**, select **"Desktop app"**.
+7. Give it a name and click **"Create"**.
+8. Note down the **"Client ID"** and **"Client secret"**.
+
 ### Local Setup
 
 1. Copy `config.properties.example` to `config.properties`:
    ```bash
    cp config.properties.example config.properties
    ```
-2. Open `config.properties` and paste your `azure.client.id`.
-3. (Optional) Adjust `storage.csv.path`.
+2. Open `config.properties` and fill in:
+   - `azure.client.id`
+   - `google.client.id`
+   - `google.client.secret`
+3. (Optional) Adjust the output CSV paths:
+   - `storage.csv.path.hotmail` (default: `hotmail_contacts.csv`)
+   - `storage.csv.path.gmail` (default: `gmail_contacts.csv`)
 
 ## Usage
 
 ### Run the Application
 
-```bash
-./gradlew run
-```
-The first time you run the application, it will open a browser window for you to log in to your Microsoft account and grant consent for reading contacts.
+The application uses **PicoCLI** for command-line options. You must specify which operation to run:
+
+- **Fetch Hotmail only:**
+  ```bash
+  ./gradlew run --args="--hotmail"
+  ```
+- **Fetch GMail only:**
+  ```bash
+  ./gradlew run --args="--gmail"
+  ```
+- **Fetch Both:**
+  ```bash
+  ./gradlew run --args="--both"
+  ```
+
+The first time you run the application for each service, it will open a browser window for you to log in and grant consent for reading contacts.
 
 ### Build
 
