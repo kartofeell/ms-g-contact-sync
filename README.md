@@ -9,15 +9,6 @@ Managing contacts across different ecosystems can be challenging. This tool aims
 2.  **Deduplicate** entries based on common fields (email, phone, name).
 3.  **Synchronize** changes between both platforms to maintain a unified contact list.
 
-## Features
-
-- [x] Fetch contacts from Hotmail account and store them locally (CSV).
-- [x] Fetch contacts from GMail account and store them locally (CSV).
-- [x] Contactenate contacts from both sources into a single CSV with source tracking.
-- [x] Deduplication logic for contactenating overlapping contact information.
-- [ ] Two-way or one-way synchronization.
-- [ ] Local storage for offline analysis and backup.
-
 ## Prerequisites
 
 - **Java 25** or higher.
@@ -147,4 +138,4 @@ Use the Gradle wrapper to build the project:
 
 ## License
 
-[Specify License, e.g., MIT]
+This project is licensed under the MIT License.
