@@ -65,6 +65,8 @@ To use the application, you need to set up both Azure AD and Google Cloud Applic
    - `storage.csv.path.contactenated` (default: `contactenated_contacts.csv`)
    - `storage.vcard.path` (default: `contactenated_contacts.vcf`)
    - `storage.csv.path.duplicates` (default: `duplicates.csv`)
+   - `storage.csv.path.merged_resolutions` (default: `merged_resolutions.csv`)
+   - `storage.csv.path.cleanup` (default: `cleanup_contacts.csv`)
 
 ## Usage
 
@@ -100,6 +102,11 @@ The application uses **PicoCLI** for command-line options. You must specify whic
   ```bash
   ./gradlew run --args="--merge-duplicates"
   ```
+- **Cleanup whitespaces and merge with resolutions:**
+  ```bash
+  ./gradlew run --args="--cleanup"
+  ```
+
 
 The first time you run the application for each service, it will open a browser window for you to log in and grant consent for reading contacts.
 

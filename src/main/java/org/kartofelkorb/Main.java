@@ -60,6 +60,9 @@ public class Main implements Callable<Integer> {
     @Option(names = {"--merge-duplicates"}, description = "Interactively merge found duplicates")
     boolean mergeDuplicates;
 
+    @Option(names = {"--cleanup"}, description = "Clean up whitespaces from contacts and merge with resolutions")
+    boolean cleanup;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
         System.exit(exitCode);
@@ -67,8 +70,8 @@ public class Main implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates && !mergeDuplicates) {
-            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, --find-duplicates, or --merge-duplicates");
+        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates && !mergeDuplicates && !cleanup) {
+            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, --find-duplicates, --merge-duplicates, or --cleanup");
             return 1;
         }
 
@@ -109,8 +112,13 @@ public class Main implements Callable<Integer> {
             runMergeDuplicates(config);
         }
 
+        if (cleanup) {
+            runCleanup(config);
+        }
+
         return 0;
     }
+
 
     private void runHotmailSync(AppConfig config) {
         System.out.println("Starting Hotmail Contact Sync...");
@@ -312,6 +320,47 @@ public class Main implements Callable<Integer> {
             System.out.println("Interactive Duplicate Merge Done!");
         } catch (Exception e) {
             System.err.println("An error occurred during duplicate merge: " + e.getMessage());
+        }
+    }
+
+    private void runCleanup(AppConfig config) {
+        System.out.println("Starting Cleanup...");
+        try {
+            Path contactenatedPath = Paths.get(config.contactenatedCsvPath());
+            if (!java.nio.file.Files.exists(contactenatedPath)) {
+                System.out.println("Contactenated contacts file not found: " + config.contactenatedCsvPath());
+                System.out.println("Please run --contactenate first.");
+                return;
+            }
+
+            System.out.println("Reading contactenated contacts...");
+            org.kartofelkorb.service.ContactReader contactReader = new org.kartofelkorb.service.impl.CsvContactReader(contactenatedPath);
+            List<Contact> contacts = contactReader.readAll();
+
+            List<org.kartofelkorb.model.ContactResolution> resolutions = new java.util.ArrayList<>();
+            Path resolutionsPath = Paths.get(config.mergedResolutionsCsvPath());
+            if (java.nio.file.Files.exists(resolutionsPath)) {
+                System.out.println("Reading merged resolutions...");
+                org.kartofelkorb.service.ResolutionReader resolutionReader = new org.kartofelkorb.service.impl.CsvResolutionReader(resolutionsPath);
+                resolutions = resolutionReader.readAll();
+            } else {
+                System.out.println("No merged resolutions file found. Proceeding with contacts only.");
+            }
+
+            System.out.println("Performing cleanup...");
+            org.kartofelkorb.service.ContactCleaner cleaner = new org.kartofelkorb.service.ContactCleaner();
+            org.kartofelkorb.service.CleanupService cleanupService = new org.kartofelkorb.service.CleanupService(cleaner);
+            
+            List<org.kartofelkorb.model.ContactResolution> cleanupOutput = cleanupService.performCleanup(contacts, resolutions);
+
+            Path cleanupPath = Paths.get(config.cleanupCsvPath());
+            System.out.println("Exporting " + cleanupOutput.size() + " cleanup operations to " + cleanupPath.toAbsolutePath() + "...");
+            org.kartofelkorb.service.ResolutionStorage storage = new org.kartofelkorb.service.impl.CsvResolutionStorage(cleanupPath);
+            storage.store(cleanupOutput);
+            
+            System.out.println("Cleanup Done!");
+        } catch (Exception e) {
+            System.err.println("An error occurred during cleanup: " + e.getMessage());
         }
     }
 }

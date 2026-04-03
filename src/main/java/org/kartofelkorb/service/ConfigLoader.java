@@ -29,7 +29,8 @@ public class ConfigLoader {
                 props.getProperty("storage.csv.path.contactenated", "contactenated_contacts.csv"),
                 props.getProperty("storage.vcard.path", "contactenated_contacts.vcf"),
                 props.getProperty("storage.csv.path.duplicates", "duplicates.csv"),
-                props.getProperty("storage.csv.path.merged_resolutions", "merged_resolutions.csv")
+                props.getProperty("storage.csv.path.merged_resolutions", "merged_resolutions.csv"),
+                props.getProperty("storage.csv.path.cleanup", "cleanup_contacts.csv")
         );
     }
 }

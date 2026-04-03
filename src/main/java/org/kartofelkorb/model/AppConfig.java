@@ -9,5 +9,6 @@ public record AppConfig(
     String contactenatedCsvPath,
     String vcardPath,
     String duplicatesCsvPath,
-    String mergedResolutionsCsvPath
+    String mergedResolutionsCsvPath,
+    String cleanupCsvPath
 ) {}
