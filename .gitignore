@@ -43,6 +43,8 @@ bin/
 ### Local Config and Data ###
 config.properties
 contacts.csv
+hotmail_contacts.csv
+gmail_contacts.csv
 
 ### Mac OS ###
 .DS_Store
