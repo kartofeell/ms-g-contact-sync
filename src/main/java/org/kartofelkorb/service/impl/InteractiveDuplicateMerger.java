@@ -140,8 +140,8 @@ public class InteractiveDuplicateMerger {
                 resolveListField("Children", contacts, Contact::children),
                 resolveField("PersonalNotes", contacts, Contact::personalNotes),
                 resolveListField("Categories", contacts, Contact::categories),
-                resolveField("CreatedDateTime", contacts, Contact::createdDateTime),
-                resolveField("LastModifiedDateTime", contacts, Contact::lastModifiedDateTime),
+                contacts.get(0).createdDateTime(),
+                contacts.get(0).lastModifiedDateTime(),
                 null // source is resolved later
         );
     }

@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InteractiveDuplicateMergerTest {
 
-    private Contact createContact(String id, String displayName, String email) {
+    private Contact createContact(String id, String displayName, String email, java.time.OffsetDateTime created, java.time.OffsetDateTime modified) {
         return new Contact(
                 id, displayName, null, null, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null,
@@ -27,8 +27,38 @@ class InteractiveDuplicateMergerTest {
                 Collections.emptyList(), Collections.emptyList(), null, Collections.emptyList(),
                 null, null, null,
                 null, null, Collections.emptyList(), null, Collections.emptyList(),
-                null, null, "Hotmail"
+                created, modified, "Hotmail"
         );
+    }
+
+    private Contact createContact(String id, String displayName, String email) {
+        return createContact(id, displayName, email, null, null);
+    }
+
+    @Test
+    void testMergePreservesDatesFromPrimaryContact() {
+        java.time.OffsetDateTime now = java.time.OffsetDateTime.now();
+        java.time.OffsetDateTime earlier = now.minusDays(10);
+        
+        Contact c1 = createContact("1", "John Doe", "john@test.com", earlier, earlier);
+        Contact c2 = createContact("2", "John Doe", "john@test.com", now, now);
+
+        List<DuplicateMatch> matches = Arrays.asList(
+                new DuplicateMatch(1, c1, Collections.emptySet()),
+                new DuplicateMatch(1, c2, Collections.emptySet())
+        );
+
+        // No input should be required even if dates differ
+        ByteArrayInputStream in = new ByteArrayInputStream("".getBytes(StandardCharsets.UTF_8));
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        InteractiveDuplicateMerger merger = new InteractiveDuplicateMerger(in, new PrintStream(out));
+
+        List<ContactResolution> resolutions = merger.mergeDuplicates(matches);
+
+        assertEquals(2, resolutions.size());
+        assertEquals(Operation.UPDATE, resolutions.get(0).operation());
+        assertEquals(earlier, resolutions.get(0).contact().createdDateTime());
+        assertEquals(earlier, resolutions.get(0).contact().lastModifiedDateTime());
     }
 
     @Test
