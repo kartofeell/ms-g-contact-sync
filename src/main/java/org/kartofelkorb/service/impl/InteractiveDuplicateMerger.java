@@ -8,8 +8,6 @@ import org.kartofelkorb.model.PhysicalAddress;
 
 import java.io.InputStream;
 import java.io.PrintStream;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -48,45 +46,11 @@ public class InteractiveDuplicateMerger {
                 // Construct resolutions
                 // The first contact in the group gets UPDATE with the merged contact's properties (but keeps its original ID)
                 Contact first = contacts.get(0);
-                Contact updatedContact = new Contact(
-                        first.id(),
-                        mergedContact.displayName(),
-                        mergedContact.givenName(),
-                        mergedContact.surname(),
-                        mergedContact.middleName(),
-                        mergedContact.nickName(),
-                        mergedContact.title(),
-                        mergedContact.generation(),
-                        mergedContact.initials(),
-                        mergedContact.fileAs(),
-                        mergedContact.yomiGivenName(),
-                        mergedContact.yomiSurname(),
-                        mergedContact.yomiCompanyName(),
-                        mergedContact.jobTitle(),
-                        mergedContact.companyName(),
-                        mergedContact.department(),
-                        mergedContact.officeLocation(),
-                        mergedContact.manager(),
-                        mergedContact.assistantName(),
-                        mergedContact.profession(),
-                        mergedContact.businessHomePage(),
-                        mergedContact.emailAddresses(),
-                        mergedContact.businessPhones(),
-                        mergedContact.homePhones(),
-                        mergedContact.mobilePhone(),
-                        mergedContact.imAddresses(),
-                        mergedContact.businessAddress(),
-                        mergedContact.homeAddress(),
-                        mergedContact.otherAddress(),
-                        mergedContact.birthday(),
-                        mergedContact.spouseName(),
-                        mergedContact.children(),
-                        mergedContact.personalNotes(),
-                        mergedContact.categories(),
-                        mergedContact.createdDateTime(),
-                        mergedContact.lastModifiedDateTime(),
-                        first.source()
-                );
+                Contact updatedContact = mergedContact.toBuilder()
+                        .id(first.id())
+                        .source(first.source())
+                        .build();
+                
                 resolutions.add(new ContactResolution(Operation.UPDATE, updatedContact));
 
                 // All other contacts get DELETE
@@ -105,45 +69,43 @@ public class InteractiveDuplicateMerger {
     }
 
     private Contact mergeContacts(List<Contact> contacts) throws CancellationException {
-        return new Contact(
-                null, // ID is resolved later
-                resolveField("DisplayName", contacts, Contact::displayName),
-                resolveField("GivenName", contacts, Contact::givenName),
-                resolveField("Surname", contacts, Contact::surname),
-                resolveField("MiddleName", contacts, Contact::middleName),
-                resolveField("NickName", contacts, Contact::nickName),
-                resolveField("Title", contacts, Contact::title),
-                resolveField("Generation", contacts, Contact::generation),
-                resolveField("Initials", contacts, Contact::initials),
-                resolveField("FileAs", contacts, Contact::fileAs),
-                resolveField("YomiGivenName", contacts, Contact::yomiGivenName),
-                resolveField("YomiSurname", contacts, Contact::yomiSurname),
-                resolveField("YomiCompanyName", contacts, Contact::yomiCompanyName),
-                resolveField("JobTitle", contacts, Contact::jobTitle),
-                resolveField("CompanyName", contacts, Contact::companyName),
-                resolveField("Department", contacts, Contact::department),
-                resolveField("OfficeLocation", contacts, Contact::officeLocation),
-                resolveField("Manager", contacts, Contact::manager),
-                resolveField("AssistantName", contacts, Contact::assistantName),
-                resolveField("Profession", contacts, Contact::profession),
-                resolveField("BusinessHomePage", contacts, Contact::businessHomePage),
-                mergeEmailAddresses(contacts),
-                resolveListField("BusinessPhones", contacts, Contact::businessPhones),
-                resolveListField("HomePhones", contacts, Contact::homePhones),
-                resolveField("MobilePhone", contacts, Contact::mobilePhone),
-                resolveListField("IMAddresses", contacts, Contact::imAddresses),
-                resolveAddress("BusinessAddress", contacts, Contact::businessAddress),
-                resolveAddress("HomeAddress", contacts, Contact::homeAddress),
-                resolveAddress("OtherAddress", contacts, Contact::otherAddress),
-                resolveField("Birthday", contacts, Contact::birthday),
-                resolveField("SpouseName", contacts, Contact::spouseName),
-                resolveListField("Children", contacts, Contact::children),
-                resolveField("PersonalNotes", contacts, Contact::personalNotes),
-                resolveListField("Categories", contacts, Contact::categories),
-                contacts.get(0).createdDateTime(),
-                contacts.get(0).lastModifiedDateTime(),
-                null // source is resolved later
-        );
+        return Contact.builder()
+                .displayName(resolveField("DisplayName", contacts, Contact::displayName))
+                .givenName(resolveField("GivenName", contacts, Contact::givenName))
+                .surname(resolveField("Surname", contacts, Contact::surname))
+                .middleName(resolveField("MiddleName", contacts, Contact::middleName))
+                .nickName(resolveField("NickName", contacts, Contact::nickName))
+                .title(resolveField("Title", contacts, Contact::title))
+                .generation(resolveField("Generation", contacts, Contact::generation))
+                .initials(resolveField("Initials", contacts, Contact::initials))
+                .fileAs(resolveField("FileAs", contacts, Contact::fileAs))
+                .yomiGivenName(resolveField("YomiGivenName", contacts, Contact::yomiGivenName))
+                .yomiSurname(resolveField("YomiSurname", contacts, Contact::yomiSurname))
+                .yomiCompanyName(resolveField("YomiCompanyName", contacts, Contact::yomiCompanyName))
+                .jobTitle(resolveField("JobTitle", contacts, Contact::jobTitle))
+                .companyName(resolveField("CompanyName", contacts, Contact::companyName))
+                .department(resolveField("Department", contacts, Contact::department))
+                .officeLocation(resolveField("OfficeLocation", contacts, Contact::officeLocation))
+                .manager(resolveField("Manager", contacts, Contact::manager))
+                .assistantName(resolveField("AssistantName", contacts, Contact::assistantName))
+                .profession(resolveField("Profession", contacts, Contact::profession))
+                .businessHomePage(resolveField("BusinessHomePage", contacts, Contact::businessHomePage))
+                .emailAddresses(mergeEmailAddresses(contacts))
+                .businessPhones(resolveListField("BusinessPhones", contacts, Contact::businessPhones))
+                .homePhones(resolveListField("HomePhones", contacts, Contact::homePhones))
+                .mobilePhone(resolveField("MobilePhone", contacts, Contact::mobilePhone))
+                .imAddresses(resolveListField("IMAddresses", contacts, Contact::imAddresses))
+                .businessAddress(resolveAddress("BusinessAddress", contacts, Contact::businessAddress))
+                .homeAddress(resolveAddress("HomeAddress", contacts, Contact::homeAddress))
+                .otherAddress(resolveAddress("OtherAddress", contacts, Contact::otherAddress))
+                .birthday(resolveField("Birthday", contacts, Contact::birthday))
+                .spouseName(resolveField("SpouseName", contacts, Contact::spouseName))
+                .children(resolveListField("Children", contacts, Contact::children))
+                .personalNotes(resolveField("PersonalNotes", contacts, Contact::personalNotes))
+                .categories(resolveListField("Categories", contacts, Contact::categories))
+                .createdDateTime(contacts.get(0).createdDateTime())
+                .lastModifiedDateTime(contacts.get(0).lastModifiedDateTime())
+                .build();
     }
 
     private List<String> mergeEmailAddresses(List<Contact> contacts) {
@@ -239,7 +201,7 @@ public class InteractiveDuplicateMerger {
             out.println("    Context from contact(s) with this value:");
             for (Contact c : contactsWithThisValue) {
                 out.print("      - Name: " + (c.displayName() != null ? c.displayName() : (c.givenName() + " " + c.surname()).trim()));
-                if (!c.emailAddresses().isEmpty()) {
+                if (c.emailAddresses() != null && !c.emailAddresses().isEmpty()) {
                     out.print(", Emails: " + String.join(", ", c.emailAddresses()));
                 }
                 List<String> allPhones = new ArrayList<>();

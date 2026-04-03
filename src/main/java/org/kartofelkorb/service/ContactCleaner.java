@@ -13,45 +13,42 @@ public class ContactCleaner {
             return null;
         }
 
-        return new Contact(
-                contact.id(),
-                trimOrNull(contact.displayName()),
-                trimOrNull(contact.givenName()),
-                trimOrNull(contact.surname()),
-                trimOrNull(contact.middleName()),
-                trimOrNull(contact.nickName()),
-                trimOrNull(contact.title()),
-                trimOrNull(contact.generation()),
-                trimOrNull(contact.initials()),
-                trimOrNull(contact.fileAs()),
-                trimOrNull(contact.yomiGivenName()),
-                trimOrNull(contact.yomiSurname()),
-                trimOrNull(contact.yomiCompanyName()),
-                trimOrNull(contact.jobTitle()),
-                trimOrNull(contact.companyName()),
-                trimOrNull(contact.department()),
-                trimOrNull(contact.officeLocation()),
-                trimOrNull(contact.manager()),
-                trimOrNull(contact.assistantName()),
-                trimOrNull(contact.profession()),
-                trimOrNull(contact.businessHomePage()),
-                cleanList(contact.emailAddresses()),
-                cleanList(contact.businessPhones()),
-                cleanList(contact.homePhones()),
-                trimOrNull(contact.mobilePhone()),
-                cleanList(contact.imAddresses()),
-                cleanAddress(contact.businessAddress()),
-                cleanAddress(contact.homeAddress()),
-                cleanAddress(contact.otherAddress()),
-                contact.birthday(),
-                trimOrNull(contact.spouseName()),
-                cleanList(contact.children()),
-                trimOrNull(contact.personalNotes()),
-                cleanList(contact.categories()),
-                contact.createdDateTime(),
-                contact.lastModifiedDateTime(),
-                trimOrNull(contact.source())
-        );
+        return Contact.builder()
+                .from(contact)
+                .displayName(trimOrNull(contact.displayName()))
+                .givenName(trimOrNull(contact.givenName()))
+                .surname(trimOrNull(contact.surname()))
+                .middleName(trimOrNull(contact.middleName()))
+                .nickName(trimOrNull(contact.nickName()))
+                .title(trimOrNull(contact.title()))
+                .generation(trimOrNull(contact.generation()))
+                .initials(trimOrNull(contact.initials()))
+                .fileAs(trimOrNull(contact.fileAs()))
+                .yomiGivenName(trimOrNull(contact.yomiGivenName()))
+                .yomiSurname(trimOrNull(contact.yomiSurname()))
+                .yomiCompanyName(trimOrNull(contact.yomiCompanyName()))
+                .jobTitle(trimOrNull(contact.jobTitle()))
+                .companyName(trimOrNull(contact.companyName()))
+                .department(trimOrNull(contact.department()))
+                .officeLocation(trimOrNull(contact.officeLocation()))
+                .manager(trimOrNull(contact.manager()))
+                .assistantName(trimOrNull(contact.assistantName()))
+                .profession(trimOrNull(contact.profession()))
+                .businessHomePage(trimOrNull(contact.businessHomePage()))
+                .emailAddresses(cleanList(contact.emailAddresses()))
+                .businessPhones(cleanList(contact.businessPhones()))
+                .homePhones(cleanList(contact.homePhones()))
+                .mobilePhone(trimOrNull(contact.mobilePhone()))
+                .imAddresses(cleanList(contact.imAddresses()))
+                .businessAddress(cleanAddress(contact.businessAddress()))
+                .homeAddress(cleanAddress(contact.homeAddress()))
+                .otherAddress(cleanAddress(contact.otherAddress()))
+                .spouseName(trimOrNull(contact.spouseName()))
+                .children(cleanList(contact.children()))
+                .personalNotes(trimOrNull(contact.personalNotes()))
+                .categories(cleanList(contact.categories()))
+                .source(trimOrNull(contact.source()))
+                .build();
     }
 
     private String trimOrNull(String str) {
@@ -91,8 +88,6 @@ public class ContactCleaner {
         String countryOrRegion = trimOrNull(address.countryOrRegion());
         String postalCode = trimOrNull(address.postalCode());
 
-        // if all fields become null/empty, should we return null?
-        // for now, let's keep the structure but cleaned.
         return new PhysicalAddress(street, city, state, countryOrRegion, postalCode);
     }
 }

@@ -8,7 +8,6 @@ import org.kartofelkorb.service.impl.InteractiveDuplicateMerger;
 
 import java.io.InputStream;
 import java.io.PrintStream;
-import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -148,45 +147,10 @@ public class ReplicationService {
     }
 
     private Contact copyData(Contact sourceData, String id, String source) {
-        return new Contact(
-                id,
-                sourceData.displayName(),
-                sourceData.givenName(),
-                sourceData.surname(),
-                sourceData.middleName(),
-                sourceData.nickName(),
-                sourceData.title(),
-                sourceData.generation(),
-                sourceData.initials(),
-                sourceData.fileAs(),
-                sourceData.yomiGivenName(),
-                sourceData.yomiSurname(),
-                sourceData.yomiCompanyName(),
-                sourceData.jobTitle(),
-                sourceData.companyName(),
-                sourceData.department(),
-                sourceData.officeLocation(),
-                sourceData.manager(),
-                sourceData.assistantName(),
-                sourceData.profession(),
-                sourceData.businessHomePage(),
-                sourceData.emailAddresses(),
-                sourceData.businessPhones(),
-                sourceData.homePhones(),
-                sourceData.mobilePhone(),
-                sourceData.imAddresses(),
-                sourceData.businessAddress(),
-                sourceData.homeAddress(),
-                sourceData.otherAddress(),
-                sourceData.birthday(),
-                sourceData.spouseName(),
-                sourceData.children(),
-                sourceData.personalNotes(),
-                sourceData.categories(),
-                sourceData.createdDateTime(),
-                sourceData.lastModifiedDateTime(),
-                source
-        );
+        return sourceData.toBuilder()
+                .id(id)
+                .source(source)
+                .build();
     }
 
     private boolean areContactsDataEqual(Contact c1, Contact c2) {
@@ -197,44 +161,11 @@ public class ReplicationService {
 
     private Contact normalizeForComparison(Contact c) {
         // Create a copy with null ID, Source, and Dates to compare data fields only
-        return new Contact(
-                null,
-                c.displayName(),
-                c.givenName(),
-                c.surname(),
-                c.middleName(),
-                c.nickName(),
-                c.title(),
-                c.generation(),
-                c.initials(),
-                c.fileAs(),
-                c.yomiGivenName(),
-                c.yomiSurname(),
-                c.yomiCompanyName(),
-                c.jobTitle(),
-                c.companyName(),
-                c.department(),
-                c.officeLocation(),
-                c.manager(),
-                c.assistantName(),
-                c.profession(),
-                c.businessHomePage(),
-                c.emailAddresses() != null ? new ArrayList<>(c.emailAddresses()) : Collections.emptyList(),
-                c.businessPhones() != null ? new ArrayList<>(c.businessPhones()) : Collections.emptyList(),
-                c.homePhones() != null ? new ArrayList<>(c.homePhones()) : Collections.emptyList(),
-                c.mobilePhone(),
-                c.imAddresses() != null ? new ArrayList<>(c.imAddresses()) : Collections.emptyList(),
-                c.businessAddress(),
-                c.homeAddress(),
-                c.otherAddress(),
-                c.birthday(),
-                c.spouseName(),
-                c.children() != null ? new ArrayList<>(c.children()) : Collections.emptyList(),
-                c.personalNotes(),
-                c.categories() != null ? new ArrayList<>(c.categories()) : Collections.emptyList(),
-                null, // createdDateTime
-                null, // lastModifiedDateTime
-                null  // source
-        );
+        return c.toBuilder()
+                .id(null)
+                .createdDateTime(null)
+                .lastModifiedDateTime(null)
+                .source(null)
+                .build();
     }
 }
