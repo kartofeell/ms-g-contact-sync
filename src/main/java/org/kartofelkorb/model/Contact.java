@@ -74,6 +74,24 @@ public record Contact(
         return toBuilder().displayName(newDisplayName).build();
     }
 
+    public List<String> allPhones() {
+        List<String> all = new ArrayList<>();
+        if (businessPhones != null) all.addAll(businessPhones);
+        if (homePhones != null) all.addAll(homePhones);
+        if (mobilePhone != null) all.add(mobilePhone);
+        return all;
+    }
+
+    public String normalizedName() {
+        String name = displayName;
+        if (name == null || name.isBlank()) {
+            String first = givenName == null ? "" : givenName;
+            String last = surname == null ? "" : surname;
+            name = first + last;
+        }
+        return name.replaceAll("\\s+", "").toLowerCase();
+    }
+
     public static class Builder {
         private String id;
         private String displayName;

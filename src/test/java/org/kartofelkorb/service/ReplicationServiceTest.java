@@ -18,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReplicationServiceTest {
 
+    private final ContactMatcher contactMatcher = new ContactMatcher();
+
     @Test
     void testReplicateUnmatchedCreates() {
         Contact hotmailContact = createContact("h1", "John Doe", "Hotmail");
@@ -26,7 +28,7 @@ class ReplicationServiceTest {
         List<Contact> contacts = Arrays.asList(hotmailContact, gmailContact);
         List<ContactResolution> resolutions = new ArrayList<>();
 
-        ReplicationService service = new ReplicationService();
+        ReplicationService service = new ReplicationService(contactMatcher);
         List<ContactResolution> output = service.replicate(contacts, resolutions, new ByteArrayInputStream("".getBytes()), new PrintStream(new ByteArrayOutputStream()));
 
         // We expect to create Jane in Hotmail and John in Gmail
@@ -56,7 +58,7 @@ class ReplicationServiceTest {
         List<Contact> contacts = Arrays.asList(hotmailContact, gmailContact);
         List<ContactResolution> resolutions = new ArrayList<>(); // No updates
 
-        ReplicationService service = new ReplicationService();
+        ReplicationService service = new ReplicationService(contactMatcher);
         List<ContactResolution> output = service.replicate(contacts, resolutions, new ByteArrayInputStream("".getBytes()), new PrintStream(new ByteArrayOutputStream()));
 
         // Since they match and have no updates, no operations should be emitted
@@ -73,7 +75,7 @@ class ReplicationServiceTest {
             new ContactResolution(Operation.UPDATE, hotmailContact) // e.g. trimmed
         );
 
-        ReplicationService service = new ReplicationService();
+        ReplicationService service = new ReplicationService(contactMatcher);
         List<ContactResolution> output = service.replicate(contacts, resolutions, new ByteArrayInputStream("".getBytes()), new PrintStream(new ByteArrayOutputStream()));
 
         assertEquals(1, output.size());
@@ -92,7 +94,7 @@ class ReplicationServiceTest {
             new ContactResolution(Operation.DELETE, hotmailContact)
         );
 
-        ReplicationService service = new ReplicationService();
+        ReplicationService service = new ReplicationService(contactMatcher);
         List<ContactResolution> output = service.replicate(contacts, resolutions, new ByteArrayInputStream("".getBytes()), new PrintStream(new ByteArrayOutputStream()));
 
         // We expect DELETE for both H1 and G1
@@ -105,10 +107,10 @@ class ReplicationServiceTest {
     }
 
     private Contact createContact(String id, String displayName, String source) {
-        return new Contact(
-                id, displayName, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, Collections.emptyList(),
-                null, null, null, null, null, Collections.emptyList(), null, Collections.emptyList(), null, null, source
-        );
+        return Contact.builder()
+                .id(id)
+                .displayName(displayName)
+                .source(source)
+                .build();
     }
 }

@@ -12,6 +12,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class ReplicationService {
+    private final ContactMatcher contactMatcher;
+
+    public ReplicationService(ContactMatcher contactMatcher) {
+        this.contactMatcher = contactMatcher;
+    }
 
     private static class ContactState {
         Contact contact;
@@ -50,7 +55,7 @@ public class ReplicationService {
         }
 
         // 3. Match Hotmail to Gmail
-        CrossSourceMatcher matcher = new CrossSourceMatcher();
+        CrossSourceMatcher matcher = new CrossSourceMatcher(contactMatcher);
         List<ContactResolution> output = new ArrayList<>();
         InteractiveDuplicateMerger merger = new InteractiveDuplicateMerger(in, out);
 

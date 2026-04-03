@@ -104,7 +104,11 @@ public class ServiceFactory {
     }
 
     public DuplicateFinder createDuplicateFinder() {
-        return new DefaultDuplicateFinder();
+        return new DefaultDuplicateFinder(createContactMatcher());
+    }
+
+    public ContactMatcher createContactMatcher() {
+        return new ContactMatcher();
     }
 
     public DuplicateMatchStorage createDuplicateMatchStorage(String path) {
@@ -156,7 +160,7 @@ public class ServiceFactory {
     }
 
     public ReplicationService createReplicationService() {
-        return new ReplicationService();
+        return new ReplicationService(createContactMatcher());
     }
 
     public GraphModelMapper createMicrosoftMapper() {

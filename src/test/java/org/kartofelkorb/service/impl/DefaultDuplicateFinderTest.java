@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.kartofelkorb.model.Contact;
 import org.kartofelkorb.model.DuplicateMatch;
 import org.kartofelkorb.model.MatchReason;
+import org.kartofelkorb.service.ContactMatcher;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -15,17 +16,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DefaultDuplicateFinderTest {
 
-    private final DefaultDuplicateFinder finder = new DefaultDuplicateFinder();
+    private final DefaultDuplicateFinder finder = new DefaultDuplicateFinder(new ContactMatcher());
 
     private Contact createContact(String source, String id, String displayName, String givenName, String surname, List<String> phones, List<String> emails) {
-        return new Contact(
-                id, displayName, givenName, surname, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null,
-                emails, phones, null, null, null,
-                null, null, null,
-                null, null, null, null,
-                null, null, null, source
-        );
+        return Contact.builder()
+                .id(id)
+                .displayName(displayName)
+                .givenName(givenName)
+                .surname(surname)
+                .emailAddresses(emails)
+                .businessPhones(phones)
+                .source(source)
+                .build();
     }
 
     @Test

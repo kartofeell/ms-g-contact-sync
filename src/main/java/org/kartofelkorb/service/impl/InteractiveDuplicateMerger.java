@@ -200,16 +200,17 @@ public class InteractiveDuplicateMerger {
             
             out.println("    Context from contact(s) with this value:");
             for (Contact c : contactsWithThisValue) {
-                out.print("      - Name: " + (c.displayName() != null ? c.displayName() : (c.givenName() + " " + c.surname()).trim()));
+                String name = c.displayName();
+                if (name == null || name.isBlank()) {
+                    name = (c.givenName() + " " + c.surname()).trim();
+                }
+                out.print("      - Name: " + name);
                 if (c.emailAddresses() != null && !c.emailAddresses().isEmpty()) {
                     out.print(", Emails: " + String.join(", ", c.emailAddresses()));
                 }
-                List<String> allPhones = new ArrayList<>();
-                if (c.businessPhones() != null) allPhones.addAll(c.businessPhones());
-                if (c.homePhones() != null) allPhones.addAll(c.homePhones());
-                if (c.mobilePhone() != null) allPhones.add(c.mobilePhone());
-                if (!allPhones.isEmpty()) {
-                    out.print(", Phones: " + String.join(", ", allPhones));
+                List<String> phones = c.allPhones();
+                if (!phones.isEmpty()) {
+                    out.print(", Phones: " + String.join(", ", phones));
                 }
                 out.println();
             }
