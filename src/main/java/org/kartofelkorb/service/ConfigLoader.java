@@ -22,7 +22,6 @@ public class ConfigLoader {
 
         return new AppConfig(
                 props.getProperty("azure.client.id"),
-                props.getProperty("azure.tenant.id", "common"),
                 props.getProperty("storage.csv.path", "contacts.csv")
         );
     }

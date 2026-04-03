@@ -38,7 +38,7 @@ public class Main {
         // Initialize credentials and graph client
         InteractiveBrowserCredential credential = new InteractiveBrowserCredentialBuilder()
                 .clientId(config.azureClientId())
-                .tenantId(config.azureTenantId())
+                .tenantId("consumers")
                 .build();
 
         GraphServiceClient graphClient = new GraphServiceClient(credential, "https://graph.microsoft.com/.default");

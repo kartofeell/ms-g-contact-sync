@@ -19,7 +19,6 @@ class ConfigLoaderTest {
     void testLoadConfig() throws IOException {
         Path configFile = tempDir.resolve("config.properties");
         String content = "azure.client.id=test-client-id\n" +
-                         "azure.tenant.id=test-tenant-id\n" +
                          "storage.csv.path=test-contacts.csv";
         Files.writeString(configFile, content);
 
@@ -27,7 +26,6 @@ class ConfigLoaderTest {
         AppConfig config = loader.load();
 
         assertEquals("test-client-id", config.azureClientId());
-        assertEquals("test-tenant-id", config.azureTenantId());
         assertEquals("test-contacts.csv", config.storageCsvPath());
     }
 
@@ -41,7 +39,6 @@ class ConfigLoaderTest {
         AppConfig config = loader.load();
 
         assertEquals("test-client-id", config.azureClientId());
-        assertEquals("common", config.azureTenantId());
         assertEquals("contacts.csv", config.storageCsvPath());
     }
 
