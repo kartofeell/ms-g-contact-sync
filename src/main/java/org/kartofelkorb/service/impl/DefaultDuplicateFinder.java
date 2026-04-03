@@ -62,16 +62,14 @@ public class DefaultDuplicateFinder implements DuplicateFinder {
         
         for (List<Integer> group : groups.values()) {
             if (group.size() > 1) {
+                int currentGroupId = groupId++;
                 for (int index : group) {
-                    Contact c = contacts.get(index);
                     matches.add(new DuplicateMatch(
-                        groupId,
-                        c.source(),
-                        c.id(),
+                        currentGroupId,
+                        contacts.get(index),
                         matchReasons.get(index)
                     ));
                 }
-                groupId++;
             }
         }
         

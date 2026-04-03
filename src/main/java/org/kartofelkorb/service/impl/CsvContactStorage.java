@@ -64,11 +64,11 @@ public class CsvContactStorage implements ContactStorage {
                         contact.assistantName(),
                         contact.profession(),
                         contact.businessHomePage(),
-                        String.join(";", contact.emailAddresses()),
-                        String.join(";", contact.businessPhones()),
-                        String.join(";", contact.homePhones()),
+                        safeJoin(contact.emailAddresses()),
+                        safeJoin(contact.businessPhones()),
+                        safeJoin(contact.homePhones()),
                         contact.mobilePhone(),
-                        String.join(";", contact.imAddresses()),
+                        safeJoin(contact.imAddresses()),
                         getStreet(contact.businessAddress()),
                         getCity(contact.businessAddress()),
                         getState(contact.businessAddress()),
@@ -86,9 +86,9 @@ public class CsvContactStorage implements ContactStorage {
                         getPostalCode(contact.otherAddress()),
                         contact.birthday(),
                         contact.spouseName(),
-                        String.join(";", contact.children()),
+                        safeJoin(contact.children()),
                         contact.personalNotes(),
-                        String.join(";", contact.categories()),
+                        safeJoin(contact.categories()),
                         contact.createdDateTime(),
                         contact.lastModifiedDateTime(),
                         contact.source()
@@ -96,6 +96,10 @@ public class CsvContactStorage implements ContactStorage {
             }
             csvPrinter.flush();
         }
+    }
+
+    private String safeJoin(List<String> list) {
+        return list == null ? "" : String.join(";", list);
     }
 
     private String getStreet(PhysicalAddress address) { return address != null ? address.street() : null; }
