@@ -16,7 +16,7 @@ import com.google.api.client.util.store.FileDataStoreFactory;
 import com.google.api.services.people.v1.PeopleService;
 import com.google.api.services.people.v1.PeopleServiceScopes;
 
-import org.kartofelkorb.model.AppConfig;
+import org.kartofelkorb.model.*;
 import org.kartofelkorb.service.impl.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +26,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Factory for creating and configuring services and their dependencies.
@@ -124,6 +125,30 @@ public class ServiceFactory {
 
     public ResolutionReader createResolutionReader(String path) {
         return new CsvResolutionReader(Paths.get(path));
+    }
+
+    public List<Contact> loadContacts(String path) throws IOException {
+        return createContactReader(path).readAll();
+    }
+
+    public void storeContacts(List<Contact> contacts, String path) throws IOException {
+        createContactStorage(path).store(contacts);
+    }
+
+    public List<ContactResolution> loadResolutions(String path) throws IOException {
+        return createResolutionReader(path).readAll();
+    }
+
+    public void storeResolutions(List<ContactResolution> resolutions, String path) throws IOException {
+        createResolutionStorage(path).store(resolutions);
+    }
+
+    public List<DuplicateMatch> loadDuplicateMatches(String path) throws IOException {
+        return createDuplicateMatchReader(path).readAll();
+    }
+
+    public void storeDuplicateMatches(List<DuplicateMatch> matches, String path) throws IOException {
+        createDuplicateMatchStorage(path).store(matches);
     }
 
     public CleanupService createCleanupService() {
