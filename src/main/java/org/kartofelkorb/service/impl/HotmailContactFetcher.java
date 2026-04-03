@@ -1,5 +1,6 @@
 package org.kartofelkorb.service.impl;
 
+import com.microsoft.graph.core.tasks.PageIterator;
 import com.microsoft.graph.models.EmailAddress;
 import com.microsoft.graph.models.ContactCollectionResponse;
 import com.microsoft.graph.models.PhysicalAddress;
@@ -7,6 +8,7 @@ import com.microsoft.graph.serviceclient.GraphServiceClient;
 import org.kartofelkorb.model.Contact;
 import org.kartofelkorb.service.ContactFetcher;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -21,6 +23,7 @@ public class HotmailContactFetcher implements ContactFetcher {
     @Override
     public List<Contact> fetchAll() {
         ContactCollectionResponse response = graphClient.me().contacts().get(requestConfiguration -> {
+            requestConfiguration.queryParameters.top = 50;
             requestConfiguration.queryParameters.select = new String[] {
                 "id", "displayName", "givenName", "surname", "middleName", "nickName", "title", "generation", "initials", "fileAs",
                 "yomiGivenName", "yomiSurname", "yomiCompanyName",
@@ -36,9 +39,25 @@ public class HotmailContactFetcher implements ContactFetcher {
             return Collections.emptyList();
         }
 
-        return response.getValue().stream()
-                .map(this::mapToContact)
-                .collect(Collectors.toList());
+        List<Contact> allContacts = new ArrayList<>();
+        try {
+            PageIterator<com.microsoft.graph.models.Contact, ContactCollectionResponse> pageIterator =
+                    new PageIterator.Builder<com.microsoft.graph.models.Contact, ContactCollectionResponse>()
+                            .client(graphClient)
+                            .collectionPage(response)
+                            .collectionPageFactory(ContactCollectionResponse::createFromDiscriminatorValue)
+                            .processPageItemCallback(mc -> {
+                                allContacts.add(mapToContact(mc));
+                                return true;
+                            })
+                            .build();
+
+            pageIterator.iterate();
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException("Failed to iterate contacts", e);
+        }
+
+        return allContacts;
     }
 
     private Contact mapToContact(com.microsoft.graph.models.Contact mc) {
