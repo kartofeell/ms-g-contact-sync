@@ -8,5 +8,6 @@ public record AppConfig(
     String gmailCsvPath,
     String contactenatedCsvPath,
     String vcardPath,
-    String duplicatesCsvPath
+    String duplicatesCsvPath,
+    String mergedResolutionsCsvPath
 ) {}

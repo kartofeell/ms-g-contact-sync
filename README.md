@@ -96,6 +96,10 @@ The application uses **PicoCLI** for command-line options. You must specify whic
   ```bash
   ./gradlew run --args="--find-duplicates"
   ```
+- **Merge duplicates:**
+  ```bash
+  ./gradlew run --args="--merge-duplicates"
+  ```
 
 The first time you run the application for each service, it will open a browser window for you to log in and grant consent for reading contacts.
 

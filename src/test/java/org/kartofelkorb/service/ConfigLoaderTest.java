@@ -24,7 +24,9 @@ class ConfigLoaderTest {
                          "storage.csv.path.hotmail=test-hotmail-contacts.csv\n" +
                          "storage.csv.path.gmail=test-gmail-contacts.csv\n" +
                          "storage.csv.path.contactenated=test-contactenated-contacts.csv\n" +
-                         "storage.vcard.path=test-vcard-contacts.vcf";
+                         "storage.vcard.path=test-vcard-contacts.vcf\n" +
+                         "storage.csv.path.duplicates=test-duplicates.csv\n" +
+                         "storage.csv.path.merged_resolutions=test-merged-resolutions.csv";
         Files.writeString(configFile, content);
 
         ConfigLoader loader = new ConfigLoader(configFile.toString());
@@ -37,6 +39,8 @@ class ConfigLoaderTest {
         assertEquals("test-gmail-contacts.csv", config.gmailCsvPath());
         assertEquals("test-contactenated-contacts.csv", config.contactenatedCsvPath());
         assertEquals("test-vcard-contacts.vcf", config.vcardPath());
+        assertEquals("test-duplicates.csv", config.duplicatesCsvPath());
+        assertEquals("test-merged-resolutions.csv", config.mergedResolutionsCsvPath());
     }
 
     @Test
@@ -57,6 +61,8 @@ class ConfigLoaderTest {
         assertEquals("gmail_contacts.csv", config.gmailCsvPath());
         assertEquals("contactenated_contacts.csv", config.contactenatedCsvPath());
         assertEquals("contactenated_contacts.vcf", config.vcardPath());
+        assertEquals("duplicates.csv", config.duplicatesCsvPath());
+        assertEquals("merged_resolutions.csv", config.mergedResolutionsCsvPath());
     }
 
     @Test

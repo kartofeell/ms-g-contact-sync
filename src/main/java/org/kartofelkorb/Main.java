@@ -57,6 +57,9 @@ public class Main implements Callable<Integer> {
     @Option(names = {"--find-duplicates"}, description = "Find duplicates in the contactenated contacts CSV")
     boolean findDuplicates;
 
+    @Option(names = {"--merge-duplicates"}, description = "Interactively merge found duplicates")
+    boolean mergeDuplicates;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
         System.exit(exitCode);
@@ -64,8 +67,8 @@ public class Main implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates) {
-            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, or --find-duplicates");
+        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates && !mergeDuplicates) {
+            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, --find-duplicates, or --merge-duplicates");
             return 1;
         }
 
@@ -100,6 +103,10 @@ public class Main implements Callable<Integer> {
 
         if (findDuplicates) {
             runFindDuplicates(config);
+        }
+
+        if (mergeDuplicates) {
+            runMergeDuplicates(config);
         }
 
         return 0;
@@ -268,6 +275,43 @@ public class Main implements Callable<Integer> {
             System.out.println("Find Duplicates Done!");
         } catch (Exception e) {
             System.err.println("An error occurred during find duplicates: " + e.getMessage());
+        }
+    }
+
+    private void runMergeDuplicates(AppConfig config) {
+        System.out.println("Starting Interactive Duplicate Merge...");
+        try {
+            Path duplicatesPath = Paths.get(config.duplicatesCsvPath());
+            if (!java.nio.file.Files.exists(duplicatesPath)) {
+                System.out.println("Duplicates file not found: " + config.duplicatesCsvPath());
+                System.out.println("Please run --find-duplicates first.");
+                return;
+            }
+
+            System.out.println("Reading duplicates from " + duplicatesPath.toAbsolutePath() + "...");
+            org.kartofelkorb.service.DuplicateMatchReader reader = new org.kartofelkorb.service.impl.CsvDuplicateMatchReader(duplicatesPath);
+            List<org.kartofelkorb.model.DuplicateMatch> matches = reader.readAll();
+
+            if (matches.isEmpty()) {
+                System.out.println("No duplicates found to merge.");
+                return;
+            }
+
+            org.kartofelkorb.service.impl.InteractiveDuplicateMerger merger = new org.kartofelkorb.service.impl.InteractiveDuplicateMerger(System.in, System.out);
+            List<org.kartofelkorb.model.ContactResolution> resolutions = merger.mergeDuplicates(matches);
+
+            if (resolutions.isEmpty()) {
+                System.out.println("No merges were performed.");
+                return;
+            }
+
+            Path resolutionsPath = Paths.get(config.mergedResolutionsCsvPath());
+            System.out.println("Exporting " + resolutions.size() + " resolution operations to " + resolutionsPath.toAbsolutePath() + "...");
+            org.kartofelkorb.service.ResolutionStorage storage = new org.kartofelkorb.service.impl.CsvResolutionStorage(resolutionsPath);
+            storage.store(resolutions);
+            System.out.println("Interactive Duplicate Merge Done!");
+        } catch (Exception e) {
+            System.err.println("An error occurred during duplicate merge: " + e.getMessage());
         }
     }
 }
