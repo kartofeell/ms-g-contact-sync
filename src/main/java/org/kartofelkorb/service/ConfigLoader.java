@@ -22,7 +22,10 @@ public class ConfigLoader {
 
         return new AppConfig(
                 props.getProperty("azure.client.id"),
-                props.getProperty("storage.csv.path", "contacts.csv")
+                props.getProperty("google.client.id"),
+                props.getProperty("google.client.secret"),
+                props.getProperty("storage.csv.path.hotmail", "hotmail_contacts.csv"),
+                props.getProperty("storage.csv.path.gmail", "gmail_contacts.csv")
         );
     }
 }

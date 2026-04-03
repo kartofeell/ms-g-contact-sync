@@ -2,5 +2,8 @@ package org.kartofelkorb.model;
 
 public record AppConfig(
     String azureClientId,
-    String storageCsvPath
+    String googleClientId,
+    String googleClientSecret,
+    String hotmailCsvPath,
+    String gmailCsvPath
 ) {}

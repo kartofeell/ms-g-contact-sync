@@ -19,27 +19,38 @@ class ConfigLoaderTest {
     void testLoadConfig() throws IOException {
         Path configFile = tempDir.resolve("config.properties");
         String content = "azure.client.id=test-client-id\n" +
-                         "storage.csv.path=test-contacts.csv";
+                         "google.client.id=test-google-id\n" +
+                         "google.client.secret=test-google-secret\n" +
+                         "storage.csv.path.hotmail=test-hotmail-contacts.csv\n" +
+                         "storage.csv.path.gmail=test-gmail-contacts.csv";
         Files.writeString(configFile, content);
 
         ConfigLoader loader = new ConfigLoader(configFile.toString());
         AppConfig config = loader.load();
 
         assertEquals("test-client-id", config.azureClientId());
-        assertEquals("test-contacts.csv", config.storageCsvPath());
+        assertEquals("test-google-id", config.googleClientId());
+        assertEquals("test-google-secret", config.googleClientSecret());
+        assertEquals("test-hotmail-contacts.csv", config.hotmailCsvPath());
+        assertEquals("test-gmail-contacts.csv", config.gmailCsvPath());
     }
 
     @Test
     void testLoadConfigWithDefaults() throws IOException {
         Path configFile = tempDir.resolve("config.properties");
-        String content = "azure.client.id=test-client-id";
+        String content = "azure.client.id=test-client-id\n" +
+                         "google.client.id=test-google-id\n" +
+                         "google.client.secret=test-google-secret";
         Files.writeString(configFile, content);
 
         ConfigLoader loader = new ConfigLoader(configFile.toString());
         AppConfig config = loader.load();
 
         assertEquals("test-client-id", config.azureClientId());
-        assertEquals("contacts.csv", config.storageCsvPath());
+        assertEquals("test-google-id", config.googleClientId());
+        assertEquals("test-google-secret", config.googleClientSecret());
+        assertEquals("hotmail_contacts.csv", config.hotmailCsvPath());
+        assertEquals("gmail_contacts.csv", config.gmailCsvPath());
     }
 
     @Test

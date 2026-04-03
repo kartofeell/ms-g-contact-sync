@@ -16,6 +16,20 @@
 # Your Azure Application (Client) ID
 azure.client.id=YOUR_CLIENT_ID_HERE
 
+# Google People API settings
+# To create these:
+# 1. Sign in to Google Cloud Console (https://console.cloud.google.com/)
+# 2. Create a new project or select an existing one.
+# 3. Go to "APIs & Services" -> "Library" and enable "Google People API".
+# 4. Go to "APIs & Services" -> "Credentials".
+# 5. Click "Create Credentials" -> "OAuth client ID".
+# 6. For "Application type", select "Desktop app".
+# 7. Give it a name and click "Create".
+# 8. Note down the "Client ID" and "Client secret".
+google.client.id=YOUR_GOOGLE_CLIENT_ID_HERE
+google.client.secret=YOUR_GOOGLE_CLIENT_SECRET_HERE
+
 # Storage configuration
-# The path where the contacts will be stored in CSV format
-storage.csv.path=contacts.csv
+# The paths where the contacts will be stored in CSV format
+storage.csv.path.hotmail=hotmail_contacts.csv
+storage.csv.path.gmail=gmail_contacts.csv
