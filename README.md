@@ -94,7 +94,7 @@ To use the application, you need to set up both Azure AD and Google Cloud Applic
 
 ## Usage
 
-### Run the Application
+### Run with Gradle
 
 The application uses **PicoCLI** for command-line options. You must specify which operation to run:
 
@@ -143,8 +143,25 @@ The application uses **PicoCLI** for command-line options. You must specify whic
   ./gradlew run --args="--sync-gmail"
   ```
 
-
 The first time you run the application for each service, it will open a browser window for you to log in and grant consent for reading contacts.
+
+### Run Standalone (Distribution)
+
+For production use or portability, you can run the application without Gradle using the generated distribution package:
+
+1. **Build the distribution:**
+   ```bash
+   ./gradlew assembleDist
+   ```
+2. **Unzip the package:**
+   ```bash
+   unzip build/distributions/ms-g-contact-sync-1.0-SNAPSHOT.zip -d ./app
+   ```
+3. **Run using the startup script:**
+   ```bash
+   ./app/ms-g-contact-sync-1.0-SNAPSHOT/bin/ms-g-contact-sync --both
+   ```
+   (On Windows, use `bin\ms-g-contact-sync.bat`)
 
 ### Build
 
