@@ -39,3 +39,4 @@ storage.csv.path.duplicates=duplicates.csv
 storage.csv.path.merged_resolutions=merged_resolutions.csv
 storage.csv.path.cleanup=cleanup_contacts.csv
 storage.csv.path.replication=replication_operations.csv
+storage.csv.path.hotmail.sync.resolutions=hotmail_sync_resolutions.csv

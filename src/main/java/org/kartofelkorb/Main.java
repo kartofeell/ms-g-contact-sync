@@ -66,6 +66,9 @@ public class Main implements Callable<Integer> {
     @Option(names = {"--replicate"}, description = "Replicate contacts across sources")
     boolean replicate;
 
+    @Option(names = {"--sync-hotmail"}, description = "Synchronize replication operations with Hotmail server")
+    boolean syncHotmail;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
         System.exit(exitCode);
@@ -73,8 +76,8 @@ public class Main implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates && !mergeDuplicates && !cleanup && !replicate) {
-            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, --find-duplicates, --merge-duplicates, --cleanup, or --replicate");
+        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates && !mergeDuplicates && !cleanup && !replicate && !syncHotmail) {
+            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, --find-duplicates, --merge-duplicates, --cleanup, --replicate, or --sync-hotmail");
             return 1;
         }
 
@@ -121,6 +124,10 @@ public class Main implements Callable<Integer> {
 
         if (replicate) {
             runReplication(config);
+        }
+
+        if (syncHotmail) {
+            runSyncHotmail(config);
         }
 
         return 0;
@@ -407,6 +414,48 @@ public class Main implements Callable<Integer> {
             System.out.println("Replication Done!");
         } catch (Exception e) {
             System.err.println("An error occurred during replication: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void runSyncHotmail(AppConfig config) {
+        System.out.println("Starting Hotmail Synchronization...");
+        if (config.azureClientId() == null || config.azureClientId().equals("YOUR_CLIENT_ID_HERE")) {
+            System.err.println("Error: azure.client.id is not configured in " + CONFIG_FILE);
+            return;
+        }
+
+        try {
+            InteractiveBrowserCredential credential = new InteractiveBrowserCredentialBuilder()
+                    .clientId(config.azureClientId())
+                    .tenantId("consumers")
+                    .build();
+
+            String[] scopes = new String[] {"Contacts.ReadWrite"};
+            GraphServiceClient graphClient = new GraphServiceClient(credential, scopes);
+
+            System.out.println("Fetching backup of Hotmail contacts...");
+            HotmailContactFetcher fetcher = new HotmailContactFetcher(graphClient);
+            List<Contact> backupContacts = fetcher.fetchAll();
+
+            Path replicationPath = Paths.get(config.replicationCsvPath());
+            if (!java.nio.file.Files.exists(replicationPath)) {
+                System.out.println("Replication file not found: " + config.replicationCsvPath());
+                return;
+            }
+
+            org.kartofelkorb.service.ResolutionReader reader = new org.kartofelkorb.service.impl.CsvResolutionReader(replicationPath);
+            List<org.kartofelkorb.model.ContactResolution> operations = reader.readAll();
+
+            org.kartofelkorb.service.HotmailSyncService syncService = new org.kartofelkorb.service.HotmailSyncService(graphClient);
+            List<org.kartofelkorb.model.ContactResolution> resolvedConflicts = syncService.sync(operations, backupContacts, System.in, System.out);
+
+            Path resolutionsPath = Paths.get(config.hotmailSyncResolutionsCsvPath());
+            System.out.println("Saving resolved conflicts to " + resolutionsPath.toAbsolutePath() + "...");
+            org.kartofelkorb.service.ResolutionStorage storage = new org.kartofelkorb.service.impl.CsvResolutionStorage(resolutionsPath);
+            storage.store(resolvedConflicts);
+        } catch (Exception e) {
+            System.err.println("An error occurred during Hotmail synchronization: " + e.getMessage());
             e.printStackTrace();
         }
     }

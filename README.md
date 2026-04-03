@@ -111,6 +111,10 @@ The application uses **PicoCLI** for command-line options. You must specify whic
   ```bash
   ./gradlew run --args="--replicate"
   ```
+- **Synchronize replication operations with Hotmail:**
+  ```bash
+  ./gradlew run --args="--sync-hotmail"
+  ```
 
 
 The first time you run the application for each service, it will open a browser window for you to log in and grant consent for reading contacts.

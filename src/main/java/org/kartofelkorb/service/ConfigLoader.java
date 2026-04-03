@@ -31,7 +31,8 @@ public class ConfigLoader {
                 props.getProperty("storage.csv.path.duplicates", "duplicates.csv"),
                 props.getProperty("storage.csv.path.merged_resolutions", "merged_resolutions.csv"),
                 props.getProperty("storage.csv.path.cleanup", "cleanup_contacts.csv"),
-                props.getProperty("storage.csv.path.replication", "replication_operations.csv")
+                props.getProperty("storage.csv.path.replication", "replication_operations.csv"),
+                props.getProperty("storage.csv.path.hotmail.sync.resolutions", "hotmail_sync_resolutions.csv")
         );
     }
 }
