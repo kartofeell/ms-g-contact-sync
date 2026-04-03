@@ -1,0 +1,5 @@
+# User Story 1
+
+As a user of this program I would like to download all the contacts from given Hotmail account and store them locally. 
+- Fetch all contact details from given Hotmail account
+- Store them in CSV file
