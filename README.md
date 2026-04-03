@@ -63,6 +63,7 @@ To use the application, you need to set up both Azure AD and Google Cloud Applic
    - `storage.csv.path.hotmail` (default: `hotmail_contacts.csv`)
    - `storage.csv.path.gmail` (default: `gmail_contacts.csv`)
    - `storage.csv.path.merged` (default: `merged_contacts.csv`)
+   - `storage.vcard.path` (default: `merged_contacts.vcf`)
 
 ## Usage
 
@@ -85,6 +86,10 @@ The application uses **PicoCLI** for command-line options. You must specify whic
 - **Merge existing CSV files:**
   ```bash
   ./gradlew run --args="--merge"
+  ```
+- **Convert merged CSV to VCard:**
+  ```bash
+  ./gradlew run --args="--vcard"
   ```
 
 The first time you run the application for each service, it will open a browser window for you to log in and grant consent for reading contacts.

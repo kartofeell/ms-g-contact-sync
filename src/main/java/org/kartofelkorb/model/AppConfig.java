@@ -6,5 +6,6 @@ public record AppConfig(
     String googleClientSecret,
     String hotmailCsvPath,
     String gmailCsvPath,
-    String mergedCsvPath
+    String mergedCsvPath,
+    String vcardPath
 ) {}

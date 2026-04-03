@@ -51,6 +51,9 @@ public class Main implements Callable<Integer> {
     @Option(names = {"--merge"}, description = "Merge previously fetched contacts from both sources")
     boolean merge;
 
+    @Option(names = {"--vcard"}, description = "Convert merged CSV to VCard format")
+    boolean vcard;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
         System.exit(exitCode);
@@ -58,8 +61,8 @@ public class Main implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (!hotmail && !gmail && !both && !merge) {
-            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, or --merge");
+        if (!hotmail && !gmail && !both && !merge && !vcard) {
+            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --merge, or --vcard");
             return 1;
         }
 
@@ -86,6 +89,10 @@ public class Main implements Callable<Integer> {
 
         if (merge) {
             runMerge(config);
+        }
+
+        if (vcard) {
+            runVcardExport(config);
         }
 
         return 0;
@@ -202,6 +209,30 @@ public class Main implements Callable<Integer> {
             System.out.println("Merge Done!");
         } catch (Exception e) {
             System.err.println("An error occurred during merge: " + e.getMessage());
+        }
+    }
+
+    private void runVcardExport(AppConfig config) {
+        System.out.println("Starting VCard Export...");
+        try {
+            Path mergedPath = Paths.get(config.mergedCsvPath());
+            if (!java.nio.file.Files.exists(mergedPath)) {
+                System.out.println("Merged contacts file not found: " + config.mergedCsvPath());
+                System.out.println("Please run --merge first.");
+                return;
+            }
+
+            System.out.println("Reading merged contacts...");
+            org.kartofelkorb.service.impl.CsvContactReader reader = new org.kartofelkorb.service.impl.CsvContactReader(mergedPath);
+            List<Contact> contacts = reader.readAll();
+
+            Path vcardPath = Paths.get(config.vcardPath());
+            System.out.println("Exporting " + contacts.size() + " contacts to VCard format at " + vcardPath.toAbsolutePath() + "...");
+            org.kartofelkorb.service.impl.VCardContactStorage storage = new org.kartofelkorb.service.impl.VCardContactStorage(vcardPath);
+            storage.store(contacts);
+            System.out.println("VCard Export Done!");
+        } catch (Exception e) {
+            System.err.println("An error occurred during VCard export: " + e.getMessage());
         }
     }
 }

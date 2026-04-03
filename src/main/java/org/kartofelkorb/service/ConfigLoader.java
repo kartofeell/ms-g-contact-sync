@@ -26,7 +26,8 @@ public class ConfigLoader {
                 props.getProperty("google.client.secret"),
                 props.getProperty("storage.csv.path.hotmail", "hotmail_contacts.csv"),
                 props.getProperty("storage.csv.path.gmail", "gmail_contacts.csv"),
-                props.getProperty("storage.csv.path.merged", "merged_contacts.csv")
+                props.getProperty("storage.csv.path.merged", "merged_contacts.csv"),
+                props.getProperty("storage.vcard.path", "merged_contacts.vcf")
         );
     }
 }

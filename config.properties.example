@@ -34,3 +34,4 @@ google.client.secret=YOUR_GOOGLE_CLIENT_SECRET_HERE
 storage.csv.path.hotmail=hotmail_contacts.csv
 storage.csv.path.gmail=gmail_contacts.csv
 storage.csv.path.merged=merged_contacts.csv
+storage.vcard.path=merged_contacts.vcf
