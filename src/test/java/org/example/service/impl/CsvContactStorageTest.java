@@ -1,0 +1,67 @@
+package org.example.service.impl;
+
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+import org.example.model.Contact;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class CsvContactStorageTest {
+
+    @TempDir
+    Path tempDir;
+
+    @Test
+    void testStoreContacts() throws IOException {
+        Path filePath = tempDir.resolve("contacts.csv");
+        CsvContactStorage storage = new CsvContactStorage(filePath);
+
+        OffsetDateTime now = OffsetDateTime.now();
+        List<Contact> contacts = List.of(
+                new Contact("1", "John Doe", "John", "Doe", "Middle", "Johnny", "Mr.", "Jr.", "JD", "Doe, John",
+                        "YomiG", "YomiS", "YomiC",
+                        "Engineer", "Acme", "IT", "London", "Manager", "Assistant", "Dev", "http://acme.com",
+                        List.of("john@example.com"), List.of("123"), List.of("456"), "789", List.of("im"),
+                        "Street 1", "Home 1", "Other 1", now, "Spouse", List.of("Child"), "Notes",
+                        List.of("Cat"), now, now),
+                new Contact("2", "Jane Smith", "Jane", "Smith", null, null, null, null, null, null,
+                        null, null, null,
+                        null, null, null, null, null, null, null, null,
+                        List.of("jane@example.com"), List.of(), List.of(), null, List.of(),
+                        null, null, null, null, null, List.of(), null,
+                        List.of(), null, null)
+        );
+
+        storage.store(contacts);
+
+        try (Reader reader = Files.newBufferedReader(filePath);
+             CSVParser csvParser = new CSVParser(reader, CSVFormat.DEFAULT.builder()
+                     .setHeader()
+                     .setSkipHeaderRecord(true)
+                     .build())) {
+
+            List<CSVRecord> records = csvParser.getRecords();
+            assertEquals(2, records.size());
+
+            CSVRecord record1 = records.get(0);
+            assertEquals("1", record1.get("ID"));
+            assertEquals("John Doe", record1.get("DisplayName"));
+            assertEquals("YomiG", record1.get("YomiGivenName"));
+            assertEquals("Engineer", record1.get("JobTitle"));
+
+            CSVRecord record2 = records.get(1);
+            assertEquals("2", record2.get("ID"));
+            assertEquals("", record2.get("JobTitle"));
+        }
+    }
+}
