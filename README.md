@@ -22,16 +22,36 @@ Managing contacts across different ecosystems can be challenging. This tool aims
 - **Java 25** or higher.
 - **Gradle** (included via wrapper).
 
-## Getting Started
+## Configuration
 
-### Installation
+To use the application, you need to set up an Azure AD Application Registration:
 
-Clone the repository:
+1. Sign in to [Azure Portal](https://portal.azure.com/).
+2. Search for **"App registrations"** and click **"New registration"**.
+3. Name it (e.g., "Hotmail Contact Sync").
+4. For **"Supported account types"**, select **"Personal Microsoft accounts only"**.
+5. For **"Redirect URI"**, select **"Public client/native (mobile & desktop)"** and use `http://localhost`.
+6. Go to **"API permissions"** -> **"Add a permission"** -> **"Microsoft Graph"** -> **"Delegated permissions"**.
+7. Search for and add **"Contacts.Read"**.
+8. From the **"Overview"** page, copy the **"Application (client) ID"**.
+
+### Local Setup
+
+1. Copy `config.properties.example` to `config.properties`:
+   ```bash
+   cp config.properties.example config.properties
+   ```
+2. Open `config.properties` and paste your `azure.client.id`.
+3. (Optional) Adjust `storage.csv.path`.
+
+## Usage
+
+### Run the Application
 
 ```bash
-git clone <repository-url>
-cd ms-g-contact-sync
+./gradlew run
 ```
+The first time you run the application, it will open a browser window for you to log in to your Microsoft account and grant consent for reading contacts.
 
 ### Build
 
