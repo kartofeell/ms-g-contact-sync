@@ -31,7 +31,7 @@ class DefaultDuplicateFinderTest {
     @Test
     void testNameMatch() {
         Contact c1 = createContact("Hotmail", "1", "John Doe", null, null, null, null);
-        Contact c2 = createContact("Gmail", "2", " john doe ", null, null, null, null);
+        Contact c2 = createContact("Hotmail", "2", " john doe ", null, null, null, null);
         Contact c3 = createContact("Hotmail", "3", "Jane Doe", null, null, null, null);
         
         List<DuplicateMatch> matches = finder.findDuplicates(Arrays.asList(c1, c2, c3));
@@ -44,7 +44,7 @@ class DefaultDuplicateFinderTest {
     @Test
     void testNameMatchWithFirstAndLastName() {
         Contact c1 = createContact("Hotmail", "1", null, "John", "Doe", null, null);
-        Contact c2 = createContact("Gmail", "2", "johndoe", null, null, null, null);
+        Contact c2 = createContact("Hotmail", "2", "johndoe", null, null, null, null);
         
         List<DuplicateMatch> matches = finder.findDuplicates(Arrays.asList(c1, c2));
         
@@ -55,7 +55,7 @@ class DefaultDuplicateFinderTest {
     @Test
     void testPhoneMatchLast6Digits() {
         Contact c1 = createContact("Hotmail", "1", "A", null, null, Arrays.asList("+1 (555) 123-4567"), null);
-        Contact c2 = createContact("Gmail", "2", "B", null, null, Arrays.asList("999-234567"), null);
+        Contact c2 = createContact("Hotmail", "2", "B", null, null, Arrays.asList("999-234567"), null);
         
         List<DuplicateMatch> matches = finder.findDuplicates(Arrays.asList(c1, c2));
         
@@ -66,7 +66,7 @@ class DefaultDuplicateFinderTest {
     @Test
     void testPhoneMatchShortNumber() {
         Contact c1 = createContact("Hotmail", "1", "A", null, null, Arrays.asList("12345"), null);
-        Contact c2 = createContact("Gmail", "2", "B", null, null, Arrays.asList("12345"), null);
+        Contact c2 = createContact("Hotmail", "2", "B", null, null, Arrays.asList("12345"), null);
         
         List<DuplicateMatch> matches = finder.findDuplicates(Arrays.asList(c1, c2));
         
@@ -77,7 +77,7 @@ class DefaultDuplicateFinderTest {
     @Test
     void testEmailMatch() {
         Contact c1 = createContact("Hotmail", "1", "A", null, null, null, Arrays.asList("test@example.com"));
-        Contact c2 = createContact("Gmail", "2", "B", null, null, null, Arrays.asList(" TEST@example.com "));
+        Contact c2 = createContact("Hotmail", "2", "B", null, null, null, Arrays.asList(" TEST@example.com "));
         
         List<DuplicateMatch> matches = finder.findDuplicates(Arrays.asList(c1, c2));
         
@@ -88,7 +88,7 @@ class DefaultDuplicateFinderTest {
     @Test
     void testNoMatch() {
         Contact c1 = createContact("Hotmail", "1", "John", null, null, Arrays.asList("123456"), Arrays.asList("a@b.com"));
-        Contact c2 = createContact("Gmail", "2", "Jane", null, null, Arrays.asList("654321"), Arrays.asList("c@d.com"));
+        Contact c2 = createContact("Hotmail", "2", "Jane", null, null, Arrays.asList("654321"), Arrays.asList("c@d.com"));
         
         List<DuplicateMatch> matches = finder.findDuplicates(Arrays.asList(c1, c2));
         
@@ -98,9 +98,9 @@ class DefaultDuplicateFinderTest {
     @Test
     void testMultipleGroupMatch() {
         Contact c1 = createContact("Hotmail", "1", "John Doe", null, null, null, null);
-        Contact c2 = createContact("Gmail", "2", "John Doe", null, null, null, null);
+        Contact c2 = createContact("Hotmail", "2", "John Doe", null, null, null, null);
         Contact c3 = createContact("Hotmail", "3", "Jane Smith", null, null, null, null);
-        Contact c4 = createContact("Gmail", "4", "Jane Smith", null, null, null, null);
+        Contact c4 = createContact("Hotmail", "4", "Jane Smith", null, null, null, null);
 
         List<DuplicateMatch> matches = finder.findDuplicates(Arrays.asList(c1, c2, c3, c4));
         
@@ -112,7 +112,7 @@ class DefaultDuplicateFinderTest {
     @Test
     void testMultipleReasonsMatch() {
         Contact c1 = createContact("Hotmail", "1", "John Doe", null, null, Arrays.asList("12345678"), Arrays.asList("john@doe.com"));
-        Contact c2 = createContact("Gmail", "2", "John Doe", null, null, Arrays.asList("12345678"), Arrays.asList("john@doe.com"));
+        Contact c2 = createContact("Hotmail", "2", "John Doe", null, null, Arrays.asList("12345678"), Arrays.asList("john@doe.com"));
         
         List<DuplicateMatch> matches = finder.findDuplicates(Arrays.asList(c1, c2));
         
@@ -121,5 +121,15 @@ class DefaultDuplicateFinderTest {
         assertTrue(reasons.contains(MatchReason.NAME));
         assertTrue(reasons.contains(MatchReason.PHONE));
         assertTrue(reasons.contains(MatchReason.EMAIL));
+    }
+
+    @Test
+    void testCrossSourceNoMatch() {
+        Contact c1 = createContact("Hotmail", "1", "John Doe", null, null, null, null);
+        Contact c2 = createContact("Gmail", "2", "John Doe", null, null, null, null);
+        
+        List<DuplicateMatch> matches = finder.findDuplicates(Arrays.asList(c1, c2));
+        
+        assertTrue(matches.isEmpty(), "Contacts from different sources should NOT be matched as duplicates");
     }
 }

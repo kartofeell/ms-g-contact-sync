@@ -42,6 +42,10 @@ public class DefaultDuplicateFinder implements DuplicateFinder {
                 Contact c1 = contacts.get(i);
                 Contact c2 = contacts.get(j);
                 
+                if (!java.util.Objects.equals(c1.source(), c2.source())) {
+                    continue;
+                }
+                
                 Set<MatchReason> reasons = collectMatchReasons(c1, c2);
                 if (!reasons.isEmpty()) {
                     union(parent, i, j);
