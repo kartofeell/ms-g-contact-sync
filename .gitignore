@@ -39,5 +39,9 @@ bin/
 ### VS Code ###
 .vscode/
 
+### Local Config and Data ###
+config.properties
+contacts.csv
+
 ### Mac OS ###
 .DS_Store

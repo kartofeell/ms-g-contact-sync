@@ -1,0 +1,21 @@
+# Hotmail Contact Sync Configuration Example
+# Copy this file to config.properties and fill in your values.
+
+# Azure AD Application Registration settings
+# To create these:
+# 1. Sign in to Azure Portal (https://portal.azure.com/)
+# 2. Search for "App registrations"
+# 3. Click "New registration"
+# 4. Give it a name (e.g., "Hotmail Contact Sync")
+# 5. For redirect URIs, use http://localhost:8080 (for interactive browser login)
+# 6. Once registered, you will find Client ID and Tenant ID on the "Overview" page.
+
+# Your Azure Application (Client) ID
+azure.client.id=YOUR_CLIENT_ID_HERE
+
+# Your Azure Tenant ID (e.g. common, organizations, or your-tenant-guid)
+azure.tenant.id=common
+
+# Storage configuration
+# The path where the contacts will be stored in CSV format
+storage.csv.path=contacts.csv
