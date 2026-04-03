@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class HotmailContactFetcher implements ContactFetcher {
+    public static final int PAGE_SIZE = 50;
     private final GraphServiceClient graphClient;
 
     public HotmailContactFetcher(GraphServiceClient graphClient) {
@@ -23,7 +24,7 @@ public class HotmailContactFetcher implements ContactFetcher {
     @Override
     public List<Contact> fetchAll() {
         ContactCollectionResponse response = graphClient.me().contacts().get(requestConfiguration -> {
-            requestConfiguration.queryParameters.top = 50;
+            requestConfiguration.queryParameters.top = PAGE_SIZE;
             requestConfiguration.queryParameters.select = new String[] {
                 "id", "displayName", "givenName", "surname", "middleName", "nickName", "title", "generation", "initials", "fileAs",
                 "yomiGivenName", "yomiSurname", "yomiCompanyName",
