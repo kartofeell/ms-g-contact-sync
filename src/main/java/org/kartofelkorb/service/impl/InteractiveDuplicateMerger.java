@@ -127,7 +127,7 @@ public class InteractiveDuplicateMerger {
                 resolveField("AssistantName", contacts, Contact::assistantName),
                 resolveField("Profession", contacts, Contact::profession),
                 resolveField("BusinessHomePage", contacts, Contact::businessHomePage),
-                resolveListField("EmailAddresses", contacts, Contact::emailAddresses),
+                mergeEmailAddresses(contacts),
                 resolveListField("BusinessPhones", contacts, Contact::businessPhones),
                 resolveListField("HomePhones", contacts, Contact::homePhones),
                 resolveField("MobilePhone", contacts, Contact::mobilePhone),
@@ -144,6 +144,27 @@ public class InteractiveDuplicateMerger {
                 contacts.get(0).lastModifiedDateTime(),
                 null // source is resolved later
         );
+    }
+
+    private List<String> mergeEmailAddresses(List<Contact> contacts) {
+        Set<String> uniqueEmails = new LinkedHashSet<>();
+        Set<String> lowerCaseUnique = new HashSet<>();
+
+        for (Contact contact : contacts) {
+            List<String> emails = contact.emailAddresses();
+            if (emails != null) {
+                for (String email : emails) {
+                    if (email != null && !email.isBlank()) {
+                        String trimmed = email.trim();
+                        String lower = trimmed.toLowerCase();
+                        if (lowerCaseUnique.add(lower)) {
+                            uniqueEmails.add(trimmed);
+                        }
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(uniqueEmails);
     }
 
     private <T> T resolveField(String fieldName, List<Contact> contacts, Function<Contact, T> extractor) throws CancellationException {
