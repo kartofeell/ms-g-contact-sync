@@ -67,7 +67,8 @@ To use the application, you need to set up both Azure AD and Google Cloud Applic
    - `storage.csv.path.duplicates` (default: `duplicates.csv`)
    - `storage.csv.path.merged_resolutions` (default: `merged_resolutions.csv`)
    - `storage.csv.path.cleanup` (default: `cleanup_contacts.csv`)
-   - `storage.csv.path.replication` (default: `replication_operations.csv`)
+   - `storage.csv.path.hotmail.sync.resolutions` (default: `hotmail_sync_resolutions.csv`)
+   - `storage.csv.path.gmail.sync.resolutions` (default: `gmail_sync_resolutions.csv`)
 
 ## Usage
 
@@ -114,6 +115,10 @@ The application uses **PicoCLI** for command-line options. You must specify whic
 - **Synchronize replication operations with Hotmail:**
   ```bash
   ./gradlew run --args="--sync-hotmail"
+  ```
+- **Synchronize replication operations with GMail:**
+  ```bash
+  ./gradlew run --args="--sync-gmail"
   ```
 
 

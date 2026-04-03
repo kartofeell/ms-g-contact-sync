@@ -69,6 +69,9 @@ public class Main implements Callable<Integer> {
     @Option(names = {"--sync-hotmail"}, description = "Synchronize replication operations with Hotmail server")
     boolean syncHotmail;
 
+    @Option(names = {"--sync-gmail"}, description = "Synchronize replication operations with GMail server")
+    boolean syncGmail;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
         System.exit(exitCode);
@@ -76,8 +79,8 @@ public class Main implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates && !mergeDuplicates && !cleanup && !replicate && !syncHotmail) {
-            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, --find-duplicates, --merge-duplicates, --cleanup, --replicate, or --sync-hotmail");
+        if (!hotmail && !gmail && !both && !contactenate && !vcard && !findDuplicates && !mergeDuplicates && !cleanup && !replicate && !syncHotmail && !syncGmail) {
+            System.out.println("Please specify what to fetch: --hotmail, --gmail, --both, --contactenate, --vcard, --find-duplicates, --merge-duplicates, --cleanup, --replicate, --sync-hotmail, or --sync-gmail");
             return 1;
         }
 
@@ -128,6 +131,10 @@ public class Main implements Callable<Integer> {
 
         if (syncHotmail) {
             runSyncHotmail(config);
+        }
+
+        if (syncGmail) {
+            runSyncGmail(config);
         }
 
         return 0;
@@ -182,7 +189,7 @@ public class Main implements Callable<Integer> {
             
             GoogleAuthorizationCodeFlow flow = new GoogleAuthorizationCodeFlow.Builder(
                     httpTransport, jsonFactory, config.googleClientId(), config.googleClientSecret(),
-                    Collections.singletonList(PeopleServiceScopes.CONTACTS_READONLY))
+                    Collections.singletonList(PeopleServiceScopes.CONTACTS))
                     .setDataStoreFactory(new FileDataStoreFactory(new java.io.File("tokens")))
                     .setAccessType("offline")
                     .build();
@@ -456,6 +463,57 @@ public class Main implements Callable<Integer> {
             storage.store(resolvedConflicts);
         } catch (Exception e) {
             System.err.println("An error occurred during Hotmail synchronization: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void runSyncGmail(AppConfig config) {
+        System.out.println("Starting Gmail Synchronization...");
+        if (config.googleClientId() == null || config.googleClientId().equals("YOUR_GOOGLE_CLIENT_ID_HERE") ||
+            config.googleClientSecret() == null || config.googleClientSecret().equals("YOUR_GOOGLE_CLIENT_SECRET_HERE")) {
+            System.err.println("Error: Google credentials are not properly configured in " + CONFIG_FILE);
+            return;
+        }
+
+        try {
+            JsonFactory jsonFactory = GsonFactory.getDefaultInstance();
+            NetHttpTransport httpTransport = GoogleNetHttpTransport.newTrustedTransport();
+            
+            GoogleAuthorizationCodeFlow flow = new GoogleAuthorizationCodeFlow.Builder(
+                    httpTransport, jsonFactory, config.googleClientId(), config.googleClientSecret(),
+                    Collections.singletonList(PeopleServiceScopes.CONTACTS))
+                    .setDataStoreFactory(new FileDataStoreFactory(new java.io.File("tokens")))
+                    .setAccessType("offline")
+                    .build();
+            LocalServerReceiver receiver = new LocalServerReceiver.Builder().setPort(8888).build();
+            Credential credential = new AuthorizationCodeInstalledApp(flow, receiver).authorize("user");
+
+            PeopleService peopleService = new PeopleService.Builder(httpTransport, jsonFactory, credential)
+                    .setApplicationName("Hotmail and Gmail Contact Sync")
+                    .build();
+
+            System.out.println("Fetching backup of Gmail contacts...");
+            GmailContactFetcher fetcher = new GmailContactFetcher(peopleService);
+            List<Contact> backupContacts = fetcher.fetchAll();
+
+            Path replicationPath = Paths.get(config.replicationCsvPath());
+            if (!java.nio.file.Files.exists(replicationPath)) {
+                System.out.println("Replication file not found: " + config.replicationCsvPath());
+                return;
+            }
+
+            org.kartofelkorb.service.ResolutionReader reader = new org.kartofelkorb.service.impl.CsvResolutionReader(replicationPath);
+            List<org.kartofelkorb.model.ContactResolution> operations = reader.readAll();
+
+            org.kartofelkorb.service.GmailSyncService syncService = new org.kartofelkorb.service.GmailSyncService(peopleService);
+            List<org.kartofelkorb.model.ContactResolution> resolvedConflicts = syncService.sync(operations, backupContacts, System.in, System.out);
+
+            Path resolutionsPath = Paths.get(config.gmailSyncResolutionsCsvPath());
+            System.out.println("Saving resolved conflicts to " + resolutionsPath.toAbsolutePath() + "...");
+            org.kartofelkorb.service.ResolutionStorage storage = new org.kartofelkorb.service.impl.CsvResolutionStorage(resolutionsPath);
+            storage.store(resolvedConflicts);
+        } catch (Exception e) {
+            System.err.println("An error occurred during Gmail synchronization: " + e.getMessage());
             e.printStackTrace();
         }
     }

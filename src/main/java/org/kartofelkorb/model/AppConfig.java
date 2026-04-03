@@ -12,5 +12,6 @@ public record AppConfig(
     String mergedResolutionsCsvPath,
     String cleanupCsvPath,
     String replicationCsvPath,
-    String hotmailSyncResolutionsCsvPath
+    String hotmailSyncResolutionsCsvPath,
+    String gmailSyncResolutionsCsvPath
 ) {}
