@@ -16,11 +16,18 @@ repositories {
 }
 
 dependencies {
+    implementation 'com.microsoft.graph:microsoft-graph:6.30.0'
+    implementation 'com.azure:azure-identity:1.15.2'
+    implementation 'org.apache.commons:commons-csv:1.13.0'
+
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.mockito:mockito-core:5.16.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.16.0'
 }
 
 test {
     useJUnitPlatform()
+    systemProperty 'net.bytebuddy.experimental', 'true'
 }

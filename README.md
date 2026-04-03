@@ -11,7 +11,7 @@ Managing contacts across different ecosystems can be challenging. This tool aims
 
 ## Features
 
-- [ ] Fetch contacts from Hotmail account and store them locally (CSV/JSON).
+- [x] Fetch contacts from Hotmail account and store them locally (CSV/JSON).
 - [ ] Fetch contacts from GMail account.
 - [ ] Deduplication logic for merging overlapping contact information.
 - [ ] Two-way or one-way synchronization.
